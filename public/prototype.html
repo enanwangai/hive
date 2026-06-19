@@ -6,7 +6,7 @@
 <title>HIVE — by JD Nexus</title>
 <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
 <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
 <style>
 :root{
   --teal:#1F4D4A;
@@ -328,7 +328,7 @@ table.data-table tr:hover td{background:#FAFBFA;}
 <body>
 <div id="root"></div>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // DATA — fallback constants. The Next.js bridge patches these on window after
 // HIVE_INIT arrives. Keep shapes in sync with bridge patch* functions.
@@ -459,7 +459,7 @@ window.timeAgo = function(iso){
 };
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // UI PRIMITIVES
 // ============================================================================
@@ -597,7 +597,7 @@ Object.assign(window, {
 });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // LOGIN / SPLASH SCREEN
 // ============================================================================
@@ -618,7 +618,7 @@ function LoginScreen({ onDone }) {
 Object.assign(window, { LoginScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // DASHBOARD SCREEN
 // ============================================================================
@@ -719,7 +719,7 @@ function DashboardScreen({ clients, jobs, approvals, leads, invoices, activity, 
 Object.assign(window, { DashboardScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // CLIENTS SCREEN
 // ============================================================================
@@ -854,7 +854,7 @@ function ClientsScreen({ clients, jobs }) {
 Object.assign(window, { ClientCard, ClientDetail, ClientsScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // GARAGE SCREEN — Kanban board
 // ============================================================================
@@ -960,7 +960,7 @@ function GarageScreen({ jobs, setJobs }) {
 Object.assign(window, { JobCard, GarageScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // STRATEGY SCREEN — content calendar
 // ============================================================================
@@ -1063,7 +1063,7 @@ function StrategyScreen({ jobs }) {
 Object.assign(window, { StrategyScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // PORTAL SCREEN + APPROVAL GRID + REQUEST DESIGN MODAL/CTA
 // ============================================================================
@@ -1211,7 +1211,7 @@ function PortalScreen({ approvals, setApprovals, clients }) {
 Object.assign(window, { ApprovalCard, ApprovalGrid, RequestDesignModal, RequestDesignClientCTA, PortalScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // AM WORKSPACE SCREEN
 // ============================================================================
@@ -1306,7 +1306,7 @@ function AMWorkspaceScreen({ clients, leads, jobs, user }) {
 Object.assign(window, { AMWorkspaceScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // WHATSAPP SCREEN
 // ============================================================================
@@ -1409,7 +1409,7 @@ function WhatsAppScreen({ leads, messages, setMessages }) {
 Object.assign(window, { WhatsAppScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // DESIGNER SCREEN — AI content generation
 // ============================================================================
@@ -1567,7 +1567,7 @@ function DesignerScreen({ clients, addJob }) {
 Object.assign(window, { VariantCard, DesignerScreen, FALLBACK_VARIANTS });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // ANALYTICS SCREEN
 // ============================================================================
@@ -1670,7 +1670,7 @@ function AnalyticsScreen({ jobs, clients }) {
 Object.assign(window, { AnalyticsScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // BILLING SCREEN
 // ============================================================================
@@ -1743,7 +1743,7 @@ function BillingScreen({ invoices }) {
 Object.assign(window, { BillingScreen, FALLBACK_INVOICES });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // RADAR SCREEN — opportunity / health leaderboard
 // ============================================================================
@@ -1810,7 +1810,7 @@ function RadarScreen({ clients, leads }) {
 Object.assign(window, { RadarScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // SETTINGS SCREEN
 // ============================================================================
@@ -1876,7 +1876,7 @@ function SettingsScreen() {
 Object.assign(window, { SettingRow, SettingsScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // ONBOARDING SCREEN — new client wizard
 // ============================================================================
@@ -1976,7 +1976,7 @@ function OnboardingScreen({ onComplete }) {
 Object.assign(window, { OnboardingScreen });
 </script>
 
-<script type="text/babel" data-presets="react">
+<script type="text/babel" data-presets='[["react",{"runtime":"classic"}]]'>
 // ============================================================================
 // APP SHELL
 // ============================================================================
