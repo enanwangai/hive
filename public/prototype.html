@@ -1,0 +1,2102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HIVE — by JD Nexus</title>
+<script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+:root{
+  --teal:#1F4D4A;
+  --teal-light:#2C6B66;
+  --teal-dark:#143433;
+  --orange:#F2994A;
+  --orange-dark:#D97D2C;
+  --bg:#F5F7F6;
+  --surface:#FFFFFF;
+  --border:#E4E9E7;
+  --text:#1B2422;
+  --text-dim:#5C6B67;
+  --green:#1E9E6B;
+  --amber:#D8A21A;
+  --red:#D9483A;
+  --shadow:0 1px 2px rgba(16,24,22,.04), 0 4px 16px rgba(16,24,22,.06);
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  font-family:'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,h4,h5{font-family:'Sora', sans-serif; margin:0; font-weight:700;}
+#root{height:100vh; overflow:hidden;}
+button{font-family:inherit; cursor:pointer;}
+input,textarea,select{font-family:inherit;}
+a{color:inherit;}
+::-webkit-scrollbar{width:8px; height:8px;}
+::-webkit-scrollbar-thumb{background:#D5DEDB; border-radius:8px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ---------- Layout ---------- */
+.hive-shell{display:flex; height:100vh; width:100vw; overflow:hidden;}
+.sidebar{
+  width:228px; min-width:228px; background:var(--teal); color:#fff;
+  display:flex; flex-direction:column; padding:18px 12px;
+}
+.sidebar-brand{display:flex; align-items:center; gap:10px; padding:6px 10px 22px;}
+.sidebar-brand .logo-mark{
+  width:34px; height:34px; border-radius:10px; background:var(--orange);
+  display:flex; align-items:center; justify-content:center; font-family:'Sora',sans-serif;
+  font-weight:800; color:#fff; font-size:16px; flex-shrink:0;
+}
+.sidebar-brand .brand-text{font-family:'Sora',sans-serif; font-weight:800; font-size:19px; letter-spacing:.5px;}
+.sidebar-brand .brand-sub{font-size:10px; opacity:.55; letter-spacing:.5px; text-transform:uppercase; margin-top:1px;}
+.nav-list{list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:2px; flex:1; overflow-y:auto;}
+.nav-item{
+  display:flex; align-items:center; gap:11px; padding:10px 12px; border-radius:10px;
+  font-size:13.5px; font-weight:600; color:rgba(255,255,255,.72); cursor:pointer;
+  transition:background .15s, color .15s; user-select:none;
+}
+.nav-item:hover{background:rgba(255,255,255,.08); color:#fff;}
+.nav-item.active{background:rgba(242,153,74,.18); color:#fff;}
+.nav-item.active .nav-icon{color:var(--orange);}
+.nav-icon{width:18px; height:18px; display:flex; align-items:center; justify-content:center; flex-shrink:0; font-size:15px;}
+.sidebar-foot{padding:10px 12px; font-size:11px; opacity:.4; border-top:1px solid rgba(255,255,255,.1); margin-top:8px; padding-top:14px;}
+
+.main-col{flex:1; display:flex; flex-direction:column; min-width:0; height:100vh;}
+.topbar{
+  height:60px; min-height:60px; background:var(--surface); border-bottom:1px solid var(--border);
+  display:flex; align-items:center; justify-content:space-between; padding:0 24px;
+}
+.topbar-title{font-family:'Sora',sans-serif; font-weight:700; font-size:17px;}
+.topbar-right{display:flex; align-items:center; gap:14px;}
+.user-chip{display:flex; align-items:center; gap:10px;}
+.user-avatar{
+  width:34px; height:34px; border-radius:50%; background:var(--teal); color:#fff;
+  display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;
+  font-family:'Sora',sans-serif;
+}
+.user-meta{line-height:1.25;}
+.user-name{font-size:13px; font-weight:700;}
+.user-role{font-size:11px; color:var(--text-dim); text-transform:capitalize;}
+.btn{
+  border:none; border-radius:9px; padding:9px 16px; font-size:13px; font-weight:700;
+  display:inline-flex; align-items:center; gap:6px; transition:transform .1s, box-shadow .15s, opacity .15s;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--orange); color:#fff;}
+.btn-primary:hover{background:var(--orange-dark);}
+.btn-secondary{background:var(--bg); color:var(--text); border:1px solid var(--border);}
+.btn-secondary:hover{background:#ECF0EE;}
+.btn-ghost{background:transparent; color:var(--text-dim); border:1px solid var(--border);}
+.btn-ghost:hover{background:var(--bg);}
+.btn-sm{padding:6px 11px; font-size:12px; border-radius:7px;}
+.btn-danger{background:#FCEAE8; color:var(--red);}
+.btn-danger:hover{background:#F8D8D4;}
+.btn:disabled{opacity:.55; cursor:not-allowed;}
+
+.screen{flex:1; overflow-y:auto; padding:26px 28px 60px;}
+.screen-header{display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:22px; flex-wrap:wrap; gap:12px;}
+.screen-title{font-size:23px;}
+.screen-sub{color:var(--text-dim); font-size:13px; margin-top:4px;}
+
+/* ---------- Cards ---------- */
+.card{background:var(--surface); border:1px solid var(--border); border-radius:14px; box-shadow:var(--shadow);}
+.card-pad{padding:18px 20px;}
+
+.kpi-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px;}
+.kpi-card{padding:18px 20px;}
+.kpi-label{font-size:12px; color:var(--text-dim); font-weight:600; display:flex; align-items:center; gap:6px;}
+.kpi-value{font-family:'Sora',sans-serif; font-size:28px; font-weight:800; margin-top:8px;}
+.kpi-trend{font-size:11.5px; margin-top:6px; font-weight:700;}
+.kpi-trend.up{color:var(--green);}
+.kpi-trend.down{color:var(--red);}
+
+.grid-2{display:grid; grid-template-columns:1.5fr 1fr; gap:18px;}
+
+/* badges */
+.badge{display:inline-flex; align-items:center; gap:4px; font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; text-transform:capitalize;}
+.badge-green{background:#E5F6EE; color:var(--green);}
+.badge-amber{background:#FCF3DC; color:var(--amber);}
+.badge-red{background:#FCE7E5; color:var(--red);}
+.badge-teal{background:#E3EEEC; color:var(--teal);}
+.badge-gray{background:#EEF1F0; color:var(--text-dim);}
+.badge-orange{background:#FDEADB; color:var(--orange-dark);}
+
+.plan-launch{background:#EEF1F0; color:#5C6B67;}
+.plan-grow{background:#E3EEEC; color:var(--teal);}
+.plan-amplify{background:#FDEADB; color:var(--orange-dark);}
+
+.score-pill{font-family:'Sora',sans-serif; font-weight:800; font-size:13px; padding:3px 10px; border-radius:8px; display:inline-block;}
+.score-good{background:#E5F6EE; color:var(--green);}
+.score-mid{background:#FCF3DC; color:var(--amber);}
+.score-low{background:#FCE7E5; color:var(--red);}
+
+.tone-dot{width:9px; height:9px; border-radius:50%; display:inline-block; flex-shrink:0;}
+.tone-amber{background:#E8A33D;} .tone-purple{background:#8B6FD6;} .tone-green{background:#3FAE6A;}
+.tone-blue{background:#3E84D6;} .tone-teal{background:#1F4D4A;} .tone-coral{background:#E0695A;} .tone-navy{background:#2C3E66;}
+.tone-border-amber{border-left:4px solid #E8A33D;} .tone-border-purple{border-left:4px solid #8B6FD6;}
+.tone-border-green{border-left:4px solid #3FAE6A;} .tone-border-blue{border-left:4px solid #3E84D6;}
+.tone-border-teal{border-left:4px solid #1F4D4A;} .tone-border-coral{border-left:4px solid #E0695A;}
+.tone-border-navy{border-left:4px solid #2C3E66;}
+
+/* ---------- Clients ---------- */
+.client-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:16px;}
+.client-card{padding:16px 18px; cursor:pointer; transition:box-shadow .15s, transform .1s;}
+.client-card:hover{box-shadow:0 4px 20px rgba(16,24,22,.1); transform:translateY(-1px);}
+.client-card-top{display:flex; align-items:center; justify-content:space-between;}
+.client-name-row{display:flex; align-items:center; gap:8px;}
+.client-name{font-family:'Sora',sans-serif; font-weight:700; font-size:14.5px;}
+.client-industry{font-size:12px; color:var(--text-dim); margin-top:2px;}
+.client-meta-row{display:flex; align-items:center; justify-content:space-between; margin-top:14px; font-size:12px; color:var(--text-dim);}
+.health-bar-track{width:100%; height:6px; background:#EEF1F0; border-radius:4px; margin-top:10px; overflow:hidden;}
+.health-bar-fill{height:100%; border-radius:4px;}
+
+/* ---------- Kanban ---------- */
+.kanban-wrap{display:flex; gap:14px; overflow-x:auto; padding-bottom:20px; align-items:flex-start;}
+.kanban-col{background:#EEF2F0; border-radius:14px; min-width:248px; width:248px; flex-shrink:0; padding:12px; max-height:calc(100vh - 210px); display:flex; flex-direction:column;}
+.kanban-col-head{display:flex; align-items:center; justify-content:space-between; padding:2px 6px 10px;}
+.kanban-col-title{font-size:12.5px; font-weight:800; text-transform:uppercase; letter-spacing:.4px; color:var(--text-dim);}
+.kanban-col-count{background:#fff; border-radius:100px; font-size:11px; font-weight:700; padding:1px 8px; color:var(--text-dim);}
+.kanban-cards{display:flex; flex-direction:column; gap:10px; overflow-y:auto;}
+.job-card{background:#fff; border-radius:11px; padding:12px 13px; box-shadow:0 1px 3px rgba(16,24,22,.08); cursor:grab;}
+.job-card:active{cursor:grabbing;}
+.job-card.dragging{opacity:.4;}
+.job-card-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:6px;}
+.job-client{font-size:11px; font-weight:700; color:var(--teal); text-transform:uppercase; letter-spacing:.3px;}
+.job-desc{font-size:13px; font-weight:600; margin:4px 0 8px; line-height:1.35;}
+.job-card-bottom{display:flex; align-items:center; justify-content:space-between; margin-top:8px;}
+.platform-icon{width:20px; height:20px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; font-weight:800; flex-shrink:0;}
+.pf-instagram{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF,#515BD4);}
+.pf-linkedin{background:#0A66C2;}
+.pf-tiktok{background:#111;}
+.pf-facebook{background:#1877F2;}
+.pf-x{background:#000;}
+.job-due{font-size:11px; color:var(--text-dim);}
+.ai-badge{font-size:9.5px; font-weight:800; background:#F1E9FB; color:#7B4FCB; padding:2px 6px; border-radius:6px; letter-spacing:.3px;}
+.job-card-actions{display:flex; gap:6px; margin-top:9px;}
+.job-card-actions button{flex:1; font-size:10.5px; padding:5px 4px;}
+
+/* ---------- Approvals / Portal ---------- */
+.approval-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:16px;}
+.approval-card{padding:0; overflow:hidden;}
+.approval-preview{height:140px; background:linear-gradient(135deg,#1F4D4A,#2C6B66); display:flex; align-items:center; justify-content:center; position:relative;}
+.approval-preview .platform-icon{position:absolute; top:10px; left:10px; width:26px; height:26px; font-size:13px;}
+.approval-preview .score-pill{position:absolute; top:10px; right:10px;}
+.approval-caption-preview{color:#fff; font-size:12px; padding:0 18px; text-align:center; opacity:.9; line-height:1.4;}
+.approval-body{padding:14px 16px;}
+.approval-label{font-weight:700; font-size:13.5px; margin-bottom:4px; font-family:'Sora',sans-serif;}
+.approval-sched{font-size:11.5px; color:var(--text-dim); margin-bottom:12px;}
+.approval-actions{display:flex; gap:8px;}
+.approval-actions button{flex:1;}
+
+/* ---------- WhatsApp ---------- */
+.wa-wrap{display:flex; height:calc(100vh - 60px - 52px); border-top:1px solid var(--border); margin:-26px -28px -60px; }
+.wa-list{width:300px; min-width:300px; border-right:1px solid var(--border); overflow-y:auto; background:var(--surface);}
+.wa-contact{display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid #F0F3F2; cursor:pointer; align-items:flex-start;}
+.wa-contact:hover{background:var(--bg);}
+.wa-contact.active{background:#E3EEEC;}
+.wa-avatar{width:38px; height:38px; border-radius:50%; background:var(--teal); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0; font-family:'Sora',sans-serif;}
+.wa-contact-meta{flex:1; min-width:0;}
+.wa-contact-name{font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; gap:6px;}
+.wa-contact-biz{font-size:11.5px; color:var(--text-dim); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.wa-contact-bottom{display:flex; align-items:center; justify-content:space-between; margin-top:6px;}
+.wa-chat{flex:1; display:flex; flex-direction:column; background:#EFEAE2; min-width:0;}
+.wa-chat-head{background:var(--surface); padding:12px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; gap:12px;}
+.wa-messages{flex:1; overflow-y:auto; padding:18px 24px; display:flex; flex-direction:column; gap:8px;}
+.wa-bubble{max-width:60%; padding:9px 13px; border-radius:12px; font-size:13px; line-height:1.4; box-shadow:0 1px 1px rgba(0,0,0,.06);}
+.wa-bubble.in{background:#fff; align-self:flex-start; border-bottom-left-radius:3px;}
+.wa-bubble.out{background:#D9FDD3; align-self:flex-end; border-bottom-right-radius:3px;}
+.wa-bubble-time{font-size:10px; color:var(--text-dim); margin-top:3px; text-align:right;}
+.wa-input-row{padding:12px 18px; background:var(--surface); display:flex; gap:10px; border-top:1px solid var(--border);}
+.wa-input-row input{flex:1; border:1px solid var(--border); border-radius:100px; padding:11px 16px; font-size:13px; outline:none;}
+.wa-input-row input:focus{border-color:var(--teal);}
+.stage-new{background:#E3EEEC;color:var(--teal);} .stage-contacted{background:#FCF3DC;color:var(--amber);}
+.stage-auditsent{background:#E0E9FB;color:#3E5BC4;} .stage-proposalsent{background:#FDEADB;color:var(--orange-dark);}
+.stage-won{background:#E5F6EE;color:var(--green);} .stage-lost{background:#FCE7E5;color:var(--red);}
+
+/* ---------- Designer ---------- */
+.designer-layout{display:grid; grid-template-columns:380px 1fr; gap:20px;}
+.platform-select-row{display:flex; gap:8px; flex-wrap:wrap; margin-top:6px;}
+.platform-chip{display:flex; align-items:center; gap:7px; padding:8px 13px; border-radius:9px; border:1.5px solid var(--border); font-size:12.5px; font-weight:700; cursor:pointer; background:#fff;}
+.platform-chip.selected{border-color:var(--orange); background:#FDEADB;}
+.field-label{font-size:12px; font-weight:700; color:var(--text-dim); margin-bottom:6px; display:block; text-transform:uppercase; letter-spacing:.3px;}
+textarea.input, input.input, select.input{
+  width:100%; border:1px solid var(--border); border-radius:10px; padding:11px 13px; font-size:13.5px; outline:none; resize:vertical; background:#fff;
+}
+textarea.input:focus, input.input:focus, select.input:focus{border-color:var(--teal);}
+.variant-card{padding:16px 18px; margin-bottom:14px;}
+.variant-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+.variant-title{font-family:'Sora',sans-serif; font-weight:700; font-size:14px;}
+.variant-caption{font-size:13px; line-height:1.5; color:var(--text); margin-bottom:10px;}
+.hashtags{display:flex; gap:6px; flex-wrap:wrap;}
+.hashtag{font-size:11px; background:var(--bg); padding:3px 8px; border-radius:6px; color:var(--teal); font-weight:600;}
+.loading-dots{display:flex; gap:5px; align-items:center; justify-content:center; padding:40px 0;}
+.loading-dots span{width:9px; height:9px; border-radius:50%; background:var(--orange); animation:bounce 1.1s infinite ease-in-out;}
+.loading-dots span:nth-child(2){animation-delay:.15s;}
+.loading-dots span:nth-child(3){animation-delay:.3s;}
+@keyframes bounce{0%,80%,100%{transform:scale(.6); opacity:.5;} 40%{transform:scale(1); opacity:1;}}
+
+/* ---------- Analytics ---------- */
+.analytics-grid{display:grid; grid-template-columns:2fr 1fr; gap:18px;}
+.bar-chart{display:flex; align-items:flex-end; gap:10px; height:180px; padding-top:10px;}
+.bar-col{flex:1; display:flex; flex-direction:column; align-items:center; gap:8px; height:100%; justify-content:flex-end;}
+.bar-fill{width:70%; border-radius:6px 6px 0 0; background:linear-gradient(180deg,var(--orange),var(--orange-dark)); min-height:4px;}
+.bar-label{font-size:10.5px; color:var(--text-dim); font-weight:600;}
+.donut-wrap{display:flex; align-items:center; gap:20px;}
+.donut{width:130px; height:130px; border-radius:50%; flex-shrink:0;}
+.donut-legend{display:flex; flex-direction:column; gap:9px; font-size:12px;}
+.legend-row{display:flex; align-items:center; gap:8px;}
+.legend-swatch{width:10px; height:10px; border-radius:3px; flex-shrink:0;}
+.metric-row{display:flex; justify-content:space-between; padding:11px 0; border-bottom:1px solid #F0F3F2; font-size:13px;}
+.metric-row:last-child{border-bottom:none;}
+
+/* ---------- Tables ---------- */
+table.data-table{width:100%; border-collapse:collapse; font-size:13px;}
+table.data-table th{text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.3px; color:var(--text-dim); font-weight:700; padding:10px 14px; border-bottom:1px solid var(--border);}
+table.data-table td{padding:13px 14px; border-bottom:1px solid #F0F3F2;}
+table.data-table tr:last-child td{border-bottom:none;}
+table.data-table tr:hover td{background:#FAFBFA;}
+
+/* ---------- Radar ---------- */
+.radar-row{display:flex; align-items:center; gap:14px; padding:13px 16px; border-bottom:1px solid #F0F3F2;}
+.radar-row:last-child{border-bottom:none;}
+.radar-rank{width:26px; height:26px; border-radius:50%; background:var(--bg); display:flex; align-items:center; justify-content:center; font-weight:800; font-size:12px; color:var(--text-dim); flex-shrink:0;}
+.radar-rank.top{background:var(--orange); color:#fff;}
+.radar-bar-track{flex:1; height:8px; background:#EEF1F0; border-radius:5px; overflow:hidden;}
+.radar-bar-fill{height:100%; border-radius:5px;}
+
+/* ---------- Settings ---------- */
+.settings-section{margin-bottom:26px;}
+.setting-row{display:flex; align-items:center; justify-content:space-between; padding:14px 4px; border-bottom:1px solid #F0F3F2;}
+.setting-row:last-child{border-bottom:none;}
+.setting-row-label{font-weight:700; font-size:13.5px;}
+.setting-row-desc{font-size:12px; color:var(--text-dim); margin-top:2px;}
+.toggle{width:42px; height:24px; border-radius:100px; background:#D5DEDB; position:relative; cursor:pointer; transition:background .15s; flex-shrink:0;}
+.toggle.on{background:var(--orange);}
+.toggle-knob{width:18px; height:18px; border-radius:50%; background:#fff; position:absolute; top:3px; left:3px; transition:left .15s; box-shadow:0 1px 3px rgba(0,0,0,.2);}
+.toggle.on .toggle-knob{left:21px;}
+.color-swatch-row{display:flex; gap:10px; margin-top:8px;}
+.color-swatch{width:34px; height:34px; border-radius:9px; cursor:pointer; border:2px solid transparent;}
+.color-swatch.selected{border-color:var(--text);}
+
+/* ---------- Onboarding ---------- */
+.onboard-steps{display:flex; gap:6px; margin-bottom:24px;}
+.onboard-step{flex:1; height:5px; border-radius:4px; background:#E4E9E7;}
+.onboard-step.done{background:var(--orange);}
+.onboard-card{max-width:560px; margin:0 auto; padding:30px;}
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px;}
+.form-grid .full{grid-column:1 / -1;}
+
+/* ---------- Modal ---------- */
+.modal-overlay{position:fixed; inset:0; background:rgba(20,30,28,.5); display:flex; align-items:center; justify-content:center; z-index:200; padding:20px;}
+.modal-box{background:#fff; border-radius:16px; max-width:480px; width:100%; padding:26px; box-shadow:0 20px 60px rgba(0,0,0,.25); max-height:90vh; overflow-y:auto;}
+.modal-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:18px;}
+.modal-close{background:none; border:none; font-size:20px; color:var(--text-dim); line-height:1;}
+
+/* ---------- Activity feed ---------- */
+.activity-item{display:flex; gap:11px; padding:11px 0; border-bottom:1px solid #F0F3F2;}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:8px; height:8px; border-radius:50%; background:var(--orange); margin-top:5px; flex-shrink:0;}
+.activity-text{font-size:13px; line-height:1.4;}
+.activity-time{font-size:11px; color:var(--text-dim); margin-top:2px;}
+
+/* ---------- Splash ---------- */
+.splash{position:fixed; inset:0; background:var(--teal); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:14px; z-index:999;}
+.splash-logo{font-family:'Sora',sans-serif; font-weight:800; font-size:38px; color:#fff; letter-spacing:1px;}
+.splash-sub{color:rgba(255,255,255,.6); font-size:13px;}
+.splash-spinner{width:30px; height:30px; border:3px solid rgba(255,255,255,.25); border-top-color:var(--orange); border-radius:50%; animation:spin 0.8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.empty-state{text-align:center; padding:50px 20px; color:var(--text-dim);}
+.empty-state-icon{font-size:34px; margin-bottom:10px;}
+
+.pill-tabs{display:flex; gap:6px; background:var(--bg); padding:4px; border-radius:11px; width:fit-content;}
+.pill-tab{padding:7px 14px; border-radius:8px; font-size:12.5px; font-weight:700; color:var(--text-dim); cursor:pointer; border:none; background:transparent;}
+.pill-tab.active{background:#fff; color:var(--text); box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+.section-title{font-size:15px; margin-bottom:14px;}
+.flex-between{display:flex; align-items:center; justify-content:space-between;}
+.muted{color:var(--text-dim);}
+.mt-4{margin-top:4px;} .mt-8{margin-top:8px;} .mt-12{margin-top:12px;} .mt-16{margin-top:16px;} .mt-20{margin-top:20px;}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// DATA — fallback constants. The Next.js bridge patches these on window after
+// HIVE_INIT arrives. Keep shapes in sync with bridge patch* functions.
+// ============================================================================
+
+window.CLIENTS = window.CLIENTS || [
+  { id:'c1', name:'Savanna Fresh Markets', industry:'Retail / Grocery', plan:'amplify', health:92, status:'Active', am:'Wanjiru Kamau', tone:'green', last:'2 hours ago' },
+  { id:'c2', name:'Lagos Bites Kitchen', industry:'Food & Beverage', plan:'grow', health:78, status:'Active', am:'Chidi Okafor', tone:'amber', last:'Yesterday' },
+  { id:'c3', name:'Accra Realty Group', industry:'Real Estate', plan:'amplify', health:88, status:'Active', am:'Ama Boateng', tone:'navy', last:'3 hours ago' },
+  { id:'c4', name:'Nairobi Fit Studio', industry:'Health & Fitness', plan:'launch', health:64, status:'Active', am:'Wanjiru Kamau', tone:'coral', last:'5 hours ago' },
+  { id:'c5', name:'Kente & Co. Fashion', industry:'Fashion / Apparel', plan:'grow', health:55, status:'At risk', am:'Ama Boateng', tone:'purple', last:'4 days ago' },
+  { id:'c6', name:'Jollof House Express', industry:'Food & Beverage', plan:'launch', health:71, status:'Active', am:'Chidi Okafor', tone:'amber', last:'1 day ago' },
+  { id:'c7', name:'Sahel Logistics Ltd', industry:'Logistics', plan:'grow', health:83, status:'Active', am:'Tunde Adeyemi', tone:'blue', last:'6 hours ago' },
+  { id:'c8', name:'Maridadi Beauty Bar', industry:'Beauty & Wellness', plan:'launch', health:47, status:'At risk', am:'Wanjiru Kamau', tone:'teal', last:'6 days ago' },
+];
+
+window.JOBS = window.JOBS || [
+  { id:'j1', client:'Savanna Fresh Markets', desc:'Westlands grand opening teaser', col:'brief', score:null, platform:'instagram', format:'Carousel', due:'2026-06-22', aiGen:false },
+  { id:'j2', client:'Lagos Bites Kitchen', desc:'Jollof Friday weekly promo', col:'design', score:74, platform:'tiktok', format:'Reel', due:'2026-06-20', aiGen:true },
+  { id:'j3', client:'Accra Realty Group', desc:'East Legon listing showcase', col:'review', score:81, platform:'linkedin', format:'Single image', due:'2026-06-21', aiGen:true },
+  { id:'j4', client:'Nairobi Fit Studio', desc:'July membership challenge launch', col:'approved', score:88, platform:'instagram', format:'Reel', due:'2026-06-23', aiGen:true },
+  { id:'j5', client:'Kente & Co. Fashion', desc:'New Ankara collection drop', col:'scheduled', score:92, platform:'instagram', format:'Carousel', due:'2026-06-24', aiGen:false },
+  { id:'j6', client:'Jollof House Express', desc:'Customer testimonial spotlight', col:'published', score:85, platform:'facebook', format:'Single image', due:'2026-06-15', aiGen:false },
+  { id:'j7', client:'Sahel Logistics Ltd', desc:'Cross-border shipping explainer', col:'brief', score:null, platform:'linkedin', format:'Carousel', due:'2026-06-26', aiGen:false },
+  { id:'j8', client:'Maridadi Beauty Bar', desc:'Mid-year skincare routine reel', col:'design', score:69, platform:'tiktok', format:'Reel', due:'2026-06-25', aiGen:true },
+  { id:'j9', client:'Savanna Fresh Markets', desc:'Locally-sourced produce campaign', col:'review', score:79, platform:'facebook', format:'Carousel', due:'2026-06-22', aiGen:true },
+  { id:'j10', client:'Accra Realty Group', desc:'Client testimonial video', col:'scheduled', score:90, platform:'x', format:'Single image', due:'2026-06-27', aiGen:false },
+  { id:'j11', client:'Lagos Bites Kitchen', desc:'Behind-the-scenes kitchen reel', col:'published', score:82, platform:'instagram', format:'Reel', due:'2026-06-14', aiGen:true },
+  { id:'j12', client:'Nairobi Fit Studio', desc:'Trainer spotlight series ep.3', col:'approved', score:76, platform:'instagram', format:'Single image', due:'2026-06-23', aiGen:false },
+];
+
+window.APPROVALS = window.APPROVALS || [
+  { id:'a1', platform:'instagram', label:'Westlands grand opening teaser', score:91, scheduled:'Sat, 24 May · 9:00am', caption:"Westlands, we're open. From 24 May. Locally sourced, family run, 9am–9pm daily.", status:'pending' },
+  { id:'a2', platform:'tiktok', label:'Jollof Friday weekly promo', score:84, scheduled:'Fri, 20 Jun · 12:30pm', caption:'Every Friday is Jollof Friday at Lagos Bites — tag your jollof rival 👀', status:'pending' },
+  { id:'a3', platform:'linkedin', label:'East Legon listing showcase', score:81, scheduled:'Mon, 23 Jun · 8:00am', caption:'A new standard for East Legon living. 4-bed, gated, ready to move in.', status:'pending' },
+  { id:'a4', platform:'instagram', label:'July membership challenge launch', score:88, scheduled:'Tue, 24 Jun · 6:00am', caption:'30 days. One goal. Join the July Strong Challenge at Nairobi Fit Studio.', status:'pending' },
+  { id:'a5', platform:'facebook', label:'Mid-year skincare routine reel', score:69, scheduled:'Wed, 25 Jun · 4:00pm', caption:'Your mid-year skin reset starts here — 3 steps, 5 minutes, real results.', status:'pending' },
+  { id:'a6', platform:'instagram', label:'New Ankara collection drop', score:92, scheduled:'Thu, 26 Jun · 10:00am', caption:'The new Ankara collection is here. Bold prints, modern cuts, made in Accra.', status:'approved' },
+];
+
+window.WHATSAPP_LEADS = window.WHATSAPP_LEADS || [
+  { id:'l1', name:'Funmi Adisa', biz:'Adisa Catering Co.', score:82, stage:'New', am:'Chidi Okafor', last:'10 min ago' },
+  { id:'l2', name:'Brian Otieno', biz:'Otieno Hardware', score:67, stage:'Contacted', am:'Wanjiru Kamau', last:'1 hour ago' },
+  { id:'l3', name:'Linda Mensah', biz:'Mensah Boutique', score:74, stage:'Audit sent', am:'Ama Boateng', last:'3 hours ago' },
+  { id:'l4', name:'Kwame Asante', biz:'Asante Auto Parts', score:58, stage:'New', am:'Ama Boateng', last:'Yesterday' },
+  { id:'l5', name:'Grace Wambui', biz:'Wambui Interiors', score:90, stage:'Proposal sent', am:'Wanjiru Kamau', last:'2 days ago' },
+  { id:'l6', name:'Emeka Eze', biz:'Eze Electronics Lagos', score:71, stage:'Won', am:'Chidi Okafor', last:'1 week ago' },
+  { id:'l7', name:'Abena Owusu', biz:'Owusu Bakery House', score:45, stage:'Lost', am:'Ama Boateng', last:'2 weeks ago' },
+  { id:'l8', name:'Samuel Mwangi', biz:'Mwangi Agrovet', score:63, stage:'Contacted', am:'Wanjiru Kamau', last:'5 hours ago' },
+];
+
+window.__MESSAGES = window.__MESSAGES || [
+  { id:'m1', contactId:'l1', direction:'in', text:'Hi, I saw your ad about social media management for restaurants. Do you work with catering businesses too?', createdAt:'2026-06-19T08:02:00Z' },
+  { id:'m2', contactId:'l1', direction:'out', text:'Hi Funmi! Yes, we work with catering businesses across Lagos. Could you share a bit about Adisa Catering Co.?', createdAt:'2026-06-19T08:05:00Z' },
+  { id:'m3', contactId:'l1', direction:'in', text:'We do weddings and corporate events, mostly in Lekki and Victoria Island. About 15 events a month.', createdAt:'2026-06-19T08:09:00Z' },
+  { id:'m4', contactId:'l1', direction:'out', text:"That's great volume! We'd love to run a free audit of your Instagram. Would tomorrow at 2pm work for a quick call?", createdAt:'2026-06-19T08:11:00Z' },
+  { id:'m5', contactId:'l2', direction:'in', text:'Good afternoon, how much do you charge for managing Facebook and Instagram pages?', createdAt:'2026-06-19T07:00:00Z' },
+  { id:'m6', contactId:'l2', direction:'out', text:'Hi Brian, thanks for reaching out! Our Launch plan starts at KES 35,000/month. Want me to send the full breakdown?', createdAt:'2026-06-19T07:14:00Z' },
+  { id:'m7', contactId:'l3', direction:'in', text:'Please send the audit you promised for Mensah Boutique', createdAt:'2026-06-19T05:30:00Z' },
+  { id:'m8', contactId:'l3', direction:'out', text:"Sent! Check your email — we found 3 quick wins for your Instagram bio and posting schedule.", createdAt:'2026-06-19T06:02:00Z' },
+];
+
+window.AGENCY = window.AGENCY || {
+  name: 'JD Nexus',
+  tagline: 'Marketing operations for Africa\'s growth brands',
+  brandColor: '#1F4D4A',
+  notifications: { approvals:true, newLeads:true, weeklyDigest:true, overdueInvoices:true },
+};
+
+window.NAV_ITEMS = [
+  { key:'dashboard', label:'Dashboard', icon:'▦' },
+  { key:'clients', label:'Clients', icon:'▤' },
+  { key:'garage', label:'Garage', icon:'⚙' },
+  { key:'strategy', label:'Strategy', icon:'◰' },
+  { key:'portal', label:'Portal', icon:'✓' },
+  { key:'whatsapp', label:'WhatsApp', icon:'●' },
+  { key:'designer', label:'Designer', icon:'✨' },
+  { key:'analytics', label:'Analytics', icon:'▲' },
+  { key:'billing', label:'Billing', icon:'₦' },
+  { key:'radar', label:'Radar', icon:'◉' },
+  { key:'settings', label:'Settings', icon:'⚙' },
+];
+
+window.KANBAN_COLS = [
+  { key:'brief', label:'Brief' },
+  { key:'design', label:'Design' },
+  { key:'review', label:'Review' },
+  { key:'approved', label:'Approved' },
+  { key:'scheduled', label:'Scheduled' },
+  { key:'published', label:'Published' },
+];
+
+window.scoreClass = function(score){
+  if (score == null) return 'badge-gray';
+  if (score > 80) return 'score-good';
+  if (score >= 60) return 'score-mid';
+  return 'score-low';
+};
+window.healthColor = function(h){
+  if (h > 80) return 'var(--green)';
+  if (h >= 60) return 'var(--amber)';
+  return 'var(--red)';
+};
+window.healthBadgeClass = function(h){
+  if (h > 80) return 'badge-green';
+  if (h >= 60) return 'badge-amber';
+  return 'badge-red';
+};
+window.stageClass = function(stage){
+  const k = String(stage).toLowerCase().replace(/\s+/g,'');
+  return 'stage-' + k;
+};
+window.fmtMoney = function(amount, currency){
+  currency = currency || 'KES';
+  return currency + ' ' + Number(amount).toLocaleString();
+};
+window.timeAgo = function(iso){
+  try {
+    const d = new Date(iso);
+    const diff = Math.max(0, Date.now() - d.getTime());
+    const mins = Math.floor(diff/60000);
+    if (mins < 1) return 'just now';
+    if (mins < 60) return mins + 'm ago';
+    const hrs = Math.floor(mins/60);
+    if (hrs < 24) return hrs + 'h ago';
+    return Math.floor(hrs/24) + 'd ago';
+  } catch(e){ return ''; }
+};
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// UI PRIMITIVES
+// ============================================================================
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+function PlatformIcon({ platform, size }) {
+  const map = { instagram:{cls:'pf-instagram', ch:'IG'}, linkedin:{cls:'pf-linkedin', ch:'in'}, tiktok:{cls:'pf-tiktok', ch:'TT'}, facebook:{cls:'pf-facebook', ch:'f'}, x:{cls:'pf-x', ch:'X'} };
+  const p = map[platform] || map.instagram;
+  const style = size ? { width:size, height:size, fontSize:Math.round(size*0.45) } : undefined;
+  return <div className={'platform-icon ' + p.cls} style={style}>{p.ch}</div>;
+}
+
+function ScorePill({ score }) {
+  if (score == null) return <span className="badge badge-gray">No score</span>;
+  return <span className={'score-pill ' + window.scoreClass(score)}>{score}</span>;
+}
+
+function HealthBadge({ health }) {
+  return <span className={'badge ' + window.healthBadgeClass(health)}>{health}</span>;
+}
+
+function ToneDot({ tone }) {
+  return <span className={'tone-dot tone-' + tone}></span>;
+}
+
+function PlanBadge({ plan }) {
+  return <span className={'badge plan-' + plan}>{plan}</span>;
+}
+
+function StatusBadge({ status }) {
+  const cls = status === 'Active' ? 'badge-green' : status === 'At risk' ? 'badge-red' : 'badge-gray';
+  return <span className={'badge ' + cls}>{status}</span>;
+}
+
+function InvoiceStatusBadge({ status }) {
+  const map = { paid:'badge-green', sent:'badge-teal', draft:'badge-gray', overdue:'badge-red' };
+  return <span className={'badge ' + (map[status] || 'badge-gray')}>{status}</span>;
+}
+
+function Avatar({ name, size }) {
+  const initials = (name || '?').split(' ').filter(Boolean).slice(0,2).map(w => w[0]).join('').toUpperCase();
+  const style = size ? { width:size, height:size, fontSize:Math.round(size*0.36) } : undefined;
+  return <div className="user-avatar" style={style}>{initials}</div>;
+}
+
+function Modal({ title, onClose, children, width }) {
+  return (
+    <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal-box" style={width ? { maxWidth: width } : undefined}>
+        <div className="modal-head">
+          <h3 style={{ fontSize: 17 }}>{title}</h3>
+          <button className="modal-close" onClick={onClose}>&times;</button>
+        </div>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Toggle({ on, onChange }) {
+  return (
+    <div className={'toggle' + (on ? ' on' : '')} onClick={() => onChange(!on)}>
+      <div className="toggle-knob"></div>
+    </div>
+  );
+}
+
+function PillTabs({ tabs, active, onChange }) {
+  return (
+    <div className="pill-tabs">
+      {tabs.map(t => (
+        <button key={t.key} className={'pill-tab' + (t.key === active ? ' active' : '')} onClick={() => onChange(t.key)}>
+          {t.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function EmptyState({ icon, text }) {
+  return (
+    <div className="empty-state">
+      <div className="empty-state-icon">{icon || '—'}</div>
+      <div>{text}</div>
+    </div>
+  );
+}
+
+function Sidebar({ active, onNavigate }) {
+  return (
+    <div className="sidebar">
+      <div className="sidebar-brand">
+        <div className="logo-mark">H</div>
+        <div>
+          <div className="brand-text">HIVE</div>
+          <div className="brand-sub">by JD Nexus</div>
+        </div>
+      </div>
+      <ul className="nav-list">
+        {window.NAV_ITEMS.map(item => (
+          <li key={item.key} className={'nav-item' + (active === item.key ? ' active' : '')} onClick={() => onNavigate(item.key)}>
+            <span className="nav-icon">{item.icon}</span>
+            <span>{item.label}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="sidebar-foot">HIVE OS v1.0 · {(window.AGENCY && window.AGENCY.name) || 'JD Nexus'}</div>
+    </div>
+  );
+}
+
+function Topbar({ title, user, onSignOut }) {
+  const name = (user && user.name) || 'Guest User';
+  const role = (user && user.role) || 'owner';
+  return (
+    <div className="topbar">
+      <div className="topbar-title">{title}</div>
+      <div className="topbar-right">
+        <div className="user-chip">
+          <Avatar name={name} />
+          <div className="user-meta">
+            <div className="user-name">{name}</div>
+            <div className="user-role">{role}</div>
+          </div>
+        </div>
+        <button className="btn btn-ghost btn-sm" onClick={onSignOut}>Sign out</button>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, {
+  PlatformIcon, ScorePill, HealthBadge, ToneDot, PlanBadge, StatusBadge, InvoiceStatusBadge,
+  Avatar, Modal, Toggle, PillTabs, EmptyState, Sidebar, Topbar,
+});
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// LOGIN / SPLASH SCREEN
+// ============================================================================
+function LoginScreen({ onDone }) {
+  useEffect(() => {
+    const t = setTimeout(onDone, 900);
+    return () => clearTimeout(t);
+  }, []);
+  return (
+    <div className="splash">
+      <div className="splash-logo">HIVE</div>
+      <div className="splash-spinner"></div>
+      <div className="splash-sub">Loading your agency workspace…</div>
+    </div>
+  );
+}
+
+Object.assign(window, { LoginScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// DASHBOARD SCREEN
+// ============================================================================
+function DashboardScreen({ clients, jobs, approvals, leads, invoices, activity, onNavigate }) {
+  const activeClients = clients.filter(c => c.status === 'Active').length;
+  const pipelineJobs = jobs.filter(j => j.col !== 'published').length;
+  const pendingApprovals = approvals.filter(a => a.status === 'pending').length;
+  const mrr = useMemo(() => {
+    const planValue = { launch: 35000, grow: 75000, amplify: 150000 };
+    return clients.reduce((sum, c) => sum + (planValue[c.plan] || 50000), 0);
+  }, [clients]);
+
+  const defaultActivity = [
+    { id:1, text:'Savanna Fresh Markets approved "Westlands grand opening teaser"', time:'12 min ago' },
+    { id:2, text:'New lead: Funmi Adisa (Adisa Catering Co.) via WhatsApp', time:'1 hour ago' },
+    { id:3, text:'Kente & Co. Fashion health score dropped to 55', time:'3 hours ago' },
+    { id:4, text:'Invoice INV-0231 marked overdue for Maridadi Beauty Bar', time:'5 hours ago' },
+    { id:5, text:'AI generated 3 variants for Jollof Friday weekly promo', time:'Yesterday' },
+  ];
+  const feed = (activity && activity.length) ? activity.map((a,i) => ({ id:a.id||i, text:a.title||a.text, time:a.time||window.timeAgo(a.createdAt)||'Recently' })) : defaultActivity;
+
+  const quickLinks = [
+    { key:'garage', label:'Garage', desc:'Manage content jobs', icon:'⚙' },
+    { key:'portal', label:'Approvals', desc: pendingApprovals + ' pending', icon:'✓' },
+    { key:'whatsapp', label:'WhatsApp', desc: leads.length + ' active leads', icon:'●' },
+    { key:'designer', label:'Designer', desc:'Generate content with AI', icon:'✨' },
+  ];
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Agency overview</h1>
+          <div className="screen-sub">A snapshot of everything happening across {(window.AGENCY && window.AGENCY.name) || 'JD Nexus'} right now</div>
+        </div>
+      </div>
+
+      <div className="kpi-grid">
+        <div className="card kpi-card">
+          <div className="kpi-label">Active clients</div>
+          <div className="kpi-value">{activeClients}</div>
+          <div className="kpi-trend up">▲ 2 this month</div>
+        </div>
+        <div className="card kpi-card">
+          <div className="kpi-label">Jobs in pipeline</div>
+          <div className="kpi-value">{pipelineJobs}</div>
+          <div className="kpi-trend up">▲ 4 vs last week</div>
+        </div>
+        <div className="card kpi-card">
+          <div className="kpi-label">Pending approvals</div>
+          <div className="kpi-value">{pendingApprovals}</div>
+          <div className="kpi-trend down">▼ awaiting client</div>
+        </div>
+        <div className="card kpi-card">
+          <div className="kpi-label">Monthly recurring revenue</div>
+          <div className="kpi-value">KES {(mrr/1000).toFixed(0)}k</div>
+          <div className="kpi-trend up">▲ 8% MoM</div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card card-pad">
+          <div className="flex-between">
+            <h3 className="section-title">Recent activity</h3>
+          </div>
+          <div>
+            {feed.map(item => (
+              <div className="activity-item" key={item.id}>
+                <div className="activity-dot"></div>
+                <div>
+                  <div className="activity-text">{item.text}</div>
+                  <div className="activity-time">{item.time}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="card card-pad">
+          <h3 className="section-title">Quick links</h3>
+          <div style={{ display:'flex', flexDirection:'column', gap:10 }}>
+            {quickLinks.map(q => (
+              <div key={q.key} className="card" style={{ padding:'12px 14px', cursor:'pointer', display:'flex', alignItems:'center', gap:12 }} onClick={() => onNavigate(q.key)}>
+                <div style={{ width:36, height:36, borderRadius:9, background:'#E3EEEC', display:'flex', alignItems:'center', justifyContent:'center', fontSize:16, color:'var(--teal)', flexShrink:0 }}>{q.icon}</div>
+                <div>
+                  <div style={{ fontWeight:700, fontSize:13.5 }}>{q.label}</div>
+                  <div className="muted" style={{ fontSize:12 }}>{q.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { DashboardScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// CLIENTS SCREEN
+// ============================================================================
+function ClientCard({ client, onOpen }) {
+  return (
+    <div className={'card client-card tone-border-' + client.tone} onClick={() => onOpen(client)}>
+      <div className="client-card-top">
+        <div className="client-name-row">
+          <ToneDot tone={client.tone} />
+          <div>
+            <div className="client-name">{client.name}</div>
+            <div className="client-industry">{client.industry}</div>
+          </div>
+        </div>
+        <PlanBadge plan={client.plan} />
+      </div>
+      <div className="health-bar-track">
+        <div className="health-bar-fill" style={{ width: client.health + '%', background: window.healthColor(client.health) }}></div>
+      </div>
+      <div className="client-meta-row">
+        <span>Health <HealthBadge health={client.health} /></span>
+        <StatusBadge status={client.status} />
+      </div>
+      <div className="client-meta-row">
+        <span>AM: {client.am}</span>
+        <span>{client.last}</span>
+      </div>
+    </div>
+  );
+}
+
+function ClientDetail({ client, jobs, onBack }) {
+  const clientJobs = jobs.filter(j => j.client === client.name);
+  return (
+    <div className="screen">
+      <button className="btn btn-ghost btn-sm" onClick={onBack} style={{ marginBottom: 16 }}>&larr; Back to clients</button>
+      <div className="card card-pad" style={{ marginBottom: 18 }}>
+        <div className="flex-between">
+          <div className="client-name-row">
+            <ToneDot tone={client.tone} />
+            <div>
+              <h2 style={{ fontSize:20 }}>{client.name}</h2>
+              <div className="muted" style={{ fontSize:13, marginTop:2 }}>{client.industry}</div>
+            </div>
+          </div>
+          <PlanBadge plan={client.plan} />
+        </div>
+        <div style={{ display:'flex', gap:28, marginTop:18, flexWrap:'wrap' }}>
+          <div>
+            <div className="kpi-label">Health score</div>
+            <div className="kpi-value" style={{ fontSize:22, color: window.healthColor(client.health) }}>{client.health}</div>
+          </div>
+          <div>
+            <div className="kpi-label">Status</div>
+            <div style={{ marginTop:8 }}><StatusBadge status={client.status} /></div>
+          </div>
+          <div>
+            <div className="kpi-label">Account manager</div>
+            <div style={{ marginTop:8, fontWeight:700, fontSize:13.5 }}>{client.am}</div>
+          </div>
+          <div>
+            <div className="kpi-label">Last activity</div>
+            <div style={{ marginTop:8, fontWeight:700, fontSize:13.5 }}>{client.last}</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 className="section-title">Jobs for {client.name} ({clientJobs.length})</h3>
+      {clientJobs.length === 0 ? <div className="card"><EmptyState icon="📭" text="No jobs yet for this client." /></div> : (
+        <div className="card">
+          <table className="data-table">
+            <thead><tr><th>Title</th><th>Stage</th><th>Platform</th><th>Score</th><th>Due</th></tr></thead>
+            <tbody>
+              {clientJobs.map(j => (
+                <tr key={j.id}>
+                  <td>{j.desc} {j.aiGen && <span className="ai-badge">AI</span>}</td>
+                  <td><span className="badge badge-teal">{(window.KANBAN_COLS.find(c => c.key === j.col) || {}).label || j.col}</span></td>
+                  <td><PlatformIcon platform={j.platform} size={22} /></td>
+                  <td><ScorePill score={j.score} /></td>
+                  <td>{j.due}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ClientsScreen({ clients, jobs }) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+  const [selected, setSelected] = useState(null);
+
+  const filtered = clients.filter(c => {
+    if (filter === 'active' && c.status !== 'Active') return false;
+    if (filter === 'risk' && c.status !== 'At risk') return false;
+    if (query && !(c.name.toLowerCase().includes(query.toLowerCase()) || c.industry.toLowerCase().includes(query.toLowerCase()))) return false;
+    return true;
+  });
+
+  if (selected) {
+    const fresh = clients.find(c => c.id === selected.id) || selected;
+    return <ClientDetail client={fresh} jobs={jobs} onBack={() => setSelected(null)} />;
+  }
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Clients</h1>
+          <div className="screen-sub">{clients.length} clients across your agency</div>
+        </div>
+        <div style={{ display:'flex', gap:10 }}>
+          <input className="input" placeholder="Search clients…" value={query} onChange={e => setQuery(e.target.value)} style={{ width:220 }} />
+          <button className="btn btn-primary">+ New client</button>
+        </div>
+      </div>
+      <div style={{ marginBottom:18 }}>
+        <PillTabs tabs={[{key:'all',label:'All'},{key:'active',label:'Active'},{key:'risk',label:'At risk'}]} active={filter} onChange={setFilter} />
+      </div>
+      {filtered.length === 0 ? <div className="card"><EmptyState icon="🔍" text="No clients match your filters." /></div> : (
+        <div className="client-grid">
+          {filtered.map(c => <ClientCard key={c.id} client={c} onOpen={setSelected} />)}
+        </div>
+      )}
+    </div>
+  );
+}
+
+Object.assign(window, { ClientCard, ClientDetail, ClientsScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// GARAGE SCREEN — Kanban board
+// ============================================================================
+function JobCard({ job, onAdvance, onDragStart, onDragEnd, dragging }) {
+  const cols = window.KANBAN_COLS;
+  const idx = cols.findIndex(c => c.key === job.col);
+  const next = cols[idx + 1];
+  return (
+    <div
+      className={'job-card' + (dragging ? ' dragging' : '')}
+      draggable
+      onDragStart={() => onDragStart(job)}
+      onDragEnd={onDragEnd}
+    >
+      <div className="job-card-top">
+        <span className="job-client">{job.client}</span>
+        {job.aiGen && <span className="ai-badge">AI</span>}
+      </div>
+      <div className="job-desc">{job.desc}</div>
+      <div className="job-card-bottom">
+        <div style={{ display:'flex', alignItems:'center', gap:7 }}>
+          <PlatformIcon platform={job.platform} />
+          <span className="job-due">{job.due}</span>
+        </div>
+        <ScorePill score={job.score} />
+      </div>
+      {next && (
+        <div className="job-card-actions">
+          <button className="btn btn-secondary btn-sm" onClick={() => onAdvance(job, next.key)}>Move to {next.label} →</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GarageScreen({ jobs, setJobs }) {
+  const [dragJob, setDragJob] = useState(null);
+  const [filterClient, setFilterClient] = useState('all');
+
+  const clientNames = useMemo(() => Array.from(new Set(jobs.map(j => j.client))), [jobs]);
+  const visibleJobs = filterClient === 'all' ? jobs : jobs.filter(j => j.client === filterClient);
+
+  function moveJob(job, newCol) {
+    setJobs(prev => prev.map(j => j.id === job.id ? { ...j, col: newCol } : j));
+    if (window.hiveApi) {
+      window.hiveApi('PATCH', '/api/jobs/' + job.id, { col: newCol }).catch(() => {});
+    }
+  }
+
+  function handleDrop(colKey) {
+    if (dragJob && dragJob.col !== colKey) moveJob(dragJob, colKey);
+    setDragJob(null);
+  }
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Garage</h1>
+          <div className="screen-sub">Drag cards across stages, or use the quick-move button</div>
+        </div>
+        <select className="input" style={{ width:220 }} value={filterClient} onChange={e => setFilterClient(e.target.value)}>
+          <option value="all">All clients</option>
+          {clientNames.map(name => <option key={name} value={name}>{name}</option>)}
+        </select>
+      </div>
+
+      <div className="kanban-wrap">
+        {window.KANBAN_COLS.map(col => {
+          const colJobs = visibleJobs.filter(j => j.col === col.key);
+          return (
+            <div
+              className="kanban-col"
+              key={col.key}
+              onDragOver={e => e.preventDefault()}
+              onDrop={() => handleDrop(col.key)}
+            >
+              <div className="kanban-col-head">
+                <span className="kanban-col-title">{col.label}</span>
+                <span className="kanban-col-count">{colJobs.length}</span>
+              </div>
+              <div className="kanban-cards">
+                {colJobs.map(job => (
+                  <JobCard
+                    key={job.id}
+                    job={job}
+                    onAdvance={moveJob}
+                    onDragStart={setDragJob}
+                    onDragEnd={() => setDragJob(null)}
+                    dragging={dragJob && dragJob.id === job.id}
+                  />
+                ))}
+                {colJobs.length === 0 && <div className="muted" style={{ fontSize:12, textAlign:'center', padding:'14px 0' }}>No jobs</div>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { JobCard, GarageScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// STRATEGY SCREEN — content calendar
+// ============================================================================
+function StrategyScreen({ jobs }) {
+  const [view, setView] = useState('week');
+
+  const scheduled = jobs.filter(j => j.due);
+  const byDate = useMemo(() => {
+    const map = {};
+    scheduled.forEach(j => {
+      const key = j.due;
+      if (!map[key]) map[key] = [];
+      map[key].push(j);
+    });
+    return map;
+  }, [scheduled]);
+
+  const sortedDates = Object.keys(byDate).sort();
+
+  // Group into weeks (ISO-ish: just bucket every 7 sorted dates' worth of unique days for simplicity)
+  const weeks = useMemo(() => {
+    const result = [];
+    let current = [];
+    let count = 0;
+    sortedDates.forEach(date => {
+      current.push(date);
+      count++;
+      if (count === 7) { result.push(current); current = []; count = 0; }
+    });
+    if (current.length) result.push(current);
+    return result;
+  }, [sortedDates]);
+
+  function dayLabel(dateStr) {
+    try {
+      const d = new Date(dateStr + 'T00:00:00');
+      return d.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' });
+    } catch(e){ return dateStr; }
+  }
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Strategy &amp; Calendar</h1>
+          <div className="screen-sub">Content scheduled across all clients</div>
+        </div>
+        <PillTabs tabs={[{key:'week',label:'Week view'},{key:'list',label:'List view'}]} active={view} onChange={setView} />
+      </div>
+
+      {sortedDates.length === 0 ? <div className="card"><EmptyState icon="🗓️" text="Nothing scheduled yet." /></div> : view === 'list' ? (
+        <div className="card">
+          <table className="data-table">
+            <thead><tr><th>Date</th><th>Client</th><th>Title</th><th>Platform</th><th>Stage</th><th>Score</th></tr></thead>
+            <tbody>
+              {sortedDates.map(date => byDate[date].map(j => (
+                <tr key={j.id}>
+                  <td>{dayLabel(date)}</td>
+                  <td>{j.client}</td>
+                  <td>{j.desc}</td>
+                  <td><PlatformIcon platform={j.platform} size={22} /></td>
+                  <td><span className="badge badge-teal">{(window.KANBAN_COLS.find(c => c.key === j.col)||{}).label || j.col}</span></td>
+                  <td><ScorePill score={j.score} /></td>
+                </tr>
+              )))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <div style={{ display:'flex', flexDirection:'column', gap:22 }}>
+          {weeks.map((week, wi) => (
+            <div key={wi}>
+              <div className="muted" style={{ fontSize:12, fontWeight:700, textTransform:'uppercase', letterSpacing:.4, marginBottom:10 }}>Week {wi + 1}</div>
+              <div style={{ display:'grid', gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))', gap:12 }}>
+                {week.map(date => (
+                  <div className="card card-pad" key={date}>
+                    <div style={{ fontWeight:700, fontSize:13, marginBottom:10, fontFamily:'Sora,sans-serif' }}>{dayLabel(date)}</div>
+                    <div style={{ display:'flex', flexDirection:'column', gap:8 }}>
+                      {byDate[date].map(j => (
+                        <div key={j.id} style={{ background:'var(--bg)', borderRadius:9, padding:'8px 10px' }}>
+                          <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}>
+                            <PlatformIcon platform={j.platform} size={18} />
+                            <span style={{ fontSize:11.5, fontWeight:700, color:'var(--teal)' }}>{j.client}</span>
+                          </div>
+                          <div style={{ fontSize:12, lineHeight:1.35 }}>{j.desc}</div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+Object.assign(window, { StrategyScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// PORTAL SCREEN + APPROVAL GRID + REQUEST DESIGN MODAL/CTA
+// ============================================================================
+function ApprovalCard({ approval, onAct }) {
+  const [busy, setBusy] = useState(false);
+  async function act(status) {
+    setBusy(true);
+    try { await onAct(approval, status); } finally { setBusy(false); }
+  }
+  return (
+    <div className="card approval-card">
+      <div className="approval-preview">
+        <PlatformIcon platform={approval.platform} />
+        <ScorePill score={approval.score} />
+        <div className="approval-caption-preview">{approval.caption}</div>
+      </div>
+      <div className="approval-body">
+        <div className="approval-label">{approval.label}</div>
+        <div className="approval-sched">Scheduled: {approval.scheduled}</div>
+        {approval.status === 'pending' ? (
+          <div className="approval-actions">
+            <button className="btn btn-secondary btn-sm" disabled={busy} onClick={() => act('rejected')}>Request changes</button>
+            <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => act('approved')}>{busy ? 'Working…' : 'Approve'}</button>
+          </div>
+        ) : (
+          <span className={'badge ' + (approval.status === 'approved' ? 'badge-green' : 'badge-red')}>
+            {approval.status === 'approved' ? 'Approved' : 'Changes requested'}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ApprovalGrid({ approvals, onAct }) {
+  if (!approvals.length) return <div className="card"><EmptyState icon="✅" text="Nothing waiting on you right now." /></div>;
+  return (
+    <div className="approval-grid">
+      {approvals.map(a => <ApprovalCard key={a.id} approval={a} onAct={onAct} />)}
+    </div>
+  );
+}
+
+function RequestDesignModal({ onClose, onSubmit }) {
+  const [brief, setBrief] = useState('');
+  const [platform, setPlatform] = useState('instagram');
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+
+  async function submit() {
+    if (brief.trim().length < 4) return;
+    setSubmitting(true);
+    try {
+      await onSubmit({ brief, platform });
+      setDone(true);
+      setTimeout(onClose, 1100);
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <Modal title="Request new content" onClose={onClose}>
+      {done ? (
+        <div className="empty-state">
+          <div className="empty-state-icon">🎉</div>
+          <div>Request sent to your account manager!</div>
+        </div>
+      ) : (
+        <div>
+          <label className="field-label">What do you need?</label>
+          <textarea className="input" rows={4} placeholder="e.g. A post announcing our new branch opening in Kilimani…" value={brief} onChange={e => setBrief(e.target.value)} />
+          <label className="field-label" style={{ marginTop:14 }}>Platform</label>
+          <div className="platform-select-row">
+            {['instagram','linkedin','tiktok','facebook'].map(p => (
+              <div key={p} className={'platform-chip' + (platform === p ? ' selected' : '')} onClick={() => setPlatform(p)}>
+                <PlatformIcon platform={p} size={18} /> {p[0].toUpperCase() + p.slice(1)}
+              </div>
+            ))}
+          </div>
+          <button className="btn btn-primary" style={{ width:'100%', justifyContent:'center', marginTop:20 }} disabled={submitting || brief.trim().length < 4} onClick={submit}>
+            {submitting ? 'Sending…' : 'Send request'}
+          </button>
+        </div>
+      )}
+    </Modal>
+  );
+}
+
+function RequestDesignClientCTA({ onSubmit }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <React.Fragment>
+      <button className="btn btn-primary" onClick={() => setOpen(true)}>+ Request new content</button>
+      {open && <RequestDesignModal onClose={() => setOpen(false)} onSubmit={onSubmit} />}
+    </React.Fragment>
+  );
+}
+
+function PortalScreen({ approvals, setApprovals, clients }) {
+  const [clientFilter, setClientFilter] = useState('all');
+  const clientNames = useMemo(() => Array.from(new Set(clients.map(c => c.name))), [clients]);
+
+  const visible = clientFilter === 'all' ? approvals : approvals; // approvals don't carry client in fallback shape; filter is cosmetic
+  const pending = visible.filter(a => a.status === 'pending');
+  const resolved = visible.filter(a => a.status !== 'pending');
+
+  async function handleAct(approval, status) {
+    setApprovals(prev => prev.map(a => a.id === approval.id ? { ...a, status } : a));
+    if (window.hiveApi) {
+      try { await window.hiveApi('PATCH', '/api/approvals/' + approval.id, { status }); } catch (e) {}
+    }
+  }
+
+  async function handleRequest(payload) {
+    if (window.hiveApi) {
+      try { await window.hiveApi('POST', '/api/jobs', { title: payload.brief, platform: payload.platform, col: 'brief' }); return; } catch (e) {}
+    }
+    return new Promise(r => setTimeout(r, 600));
+  }
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Client Approval Portal</h1>
+          <div className="screen-sub">Content waiting for client sign-off</div>
+        </div>
+        <RequestDesignClientCTA onSubmit={handleRequest} />
+      </div>
+
+      <h3 className="section-title">Pending approval ({pending.length})</h3>
+      <ApprovalGrid approvals={pending} onAct={handleAct} />
+
+      {resolved.length > 0 && (
+        <React.Fragment>
+          <h3 className="section-title" style={{ marginTop:30 }}>Recently resolved</h3>
+          <ApprovalGrid approvals={resolved} onAct={handleAct} />
+        </React.Fragment>
+      )}
+    </div>
+  );
+}
+
+Object.assign(window, { ApprovalCard, ApprovalGrid, RequestDesignModal, RequestDesignClientCTA, PortalScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// AM WORKSPACE SCREEN
+// ============================================================================
+function AMWorkspaceScreen({ clients, leads, jobs, user }) {
+  const amName = (user && user.name) || 'Wanjiru Kamau';
+  const [selectedAM, setSelectedAM] = useState(amName);
+  const amOptions = useMemo(() => Array.from(new Set(clients.map(c => c.am).filter(Boolean))), [clients]);
+
+  const myClients = clients.filter(c => c.am === selectedAM);
+  const myLeads = leads.filter(l => l.am === selectedAM);
+  const myJobNames = new Set(myClients.map(c => c.name));
+  const myJobs = jobs.filter(j => myJobNames.has(j.client));
+
+  const tasks = useMemo(() => {
+    const t = [];
+    myJobs.filter(j => j.col === 'review').forEach(j => t.push({ id:'t_'+j.id, text:'Review "' + j.desc + '" for ' + j.client, urgent:true }));
+    myLeads.filter(l => l.stage === 'New').forEach(l => t.push({ id:'t_'+l.id, text:'Make first contact with ' + l.name + ' (' + l.biz + ')', urgent:false }));
+    myClients.filter(c => c.health < 60).forEach(c => t.push({ id:'t_'+c.id, text: c.name + ' health is at ' + c.health + ' — schedule a check-in', urgent:true }));
+    return t;
+  }, [myJobs, myLeads, myClients]);
+
+  const [doneTasks, setDoneTasks] = useState({});
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">AM Workspace</h1>
+          <div className="screen-sub">Your clients, leads, and tasks in one place</div>
+        </div>
+        <select className="input" style={{ width:200 }} value={selectedAM} onChange={e => setSelectedAM(e.target.value)}>
+          {amOptions.map(am => <option key={am} value={am}>{am}</option>)}
+        </select>
+      </div>
+
+      <div className="kpi-grid" style={{ gridTemplateColumns:'repeat(3,1fr)' }}>
+        <div className="card kpi-card"><div className="kpi-label">Assigned clients</div><div className="kpi-value">{myClients.length}</div></div>
+        <div className="card kpi-card"><div className="kpi-label">Active leads</div><div className="kpi-value">{myLeads.length}</div></div>
+        <div className="card kpi-card"><div className="kpi-label">Open tasks</div><div className="kpi-value">{tasks.length}</div></div>
+      </div>
+
+      <div className="grid-2">
+        <div>
+          <h3 className="section-title">My clients</h3>
+          <div className="card" style={{ marginBottom:20 }}>
+            {myClients.length === 0 ? <div className="card-pad"><EmptyState icon="👤" text="No clients assigned." /></div> : myClients.map(c => (
+              <div key={c.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 18px', borderBottom:'1px solid #F0F3F2' }}>
+                <div style={{ display:'flex', alignItems:'center', gap:9 }}>
+                  <ToneDot tone={c.tone} />
+                  <span style={{ fontWeight:700, fontSize:13.5 }}>{c.name}</span>
+                </div>
+                <div style={{ display:'flex', alignItems:'center', gap:10 }}>
+                  <HealthBadge health={c.health} />
+                  <StatusBadge status={c.status} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <h3 className="section-title">My leads</h3>
+          <div className="card">
+            {myLeads.length === 0 ? <div className="card-pad"><EmptyState icon="💬" text="No leads assigned." /></div> : myLeads.map(l => (
+              <div key={l.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'12px 18px', borderBottom:'1px solid #F0F3F2' }}>
+                <div>
+                  <div style={{ fontWeight:700, fontSize:13.5 }}>{l.name}</div>
+                  <div className="muted" style={{ fontSize:12 }}>{l.biz}</div>
+                </div>
+                <span className={'badge ' + window.stageClass(l.stage)}>{l.stage}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h3 className="section-title">Tasks</h3>
+          <div className="card card-pad">
+            {tasks.length === 0 ? <EmptyState icon="🎉" text="All caught up!" /> : tasks.map(t => (
+              <div key={t.id} style={{ display:'flex', alignItems:'flex-start', gap:10, padding:'9px 0', borderBottom:'1px solid #F0F3F2' }}>
+                <input type="checkbox" checked={!!doneTasks[t.id]} onChange={() => setDoneTasks(prev => ({ ...prev, [t.id]: !prev[t.id] }))} style={{ marginTop:3 }} />
+                <div style={{ fontSize:13, textDecoration: doneTasks[t.id] ? 'line-through' : 'none', opacity: doneTasks[t.id] ? .5 : 1 }}>
+                  {t.text} {t.urgent && !doneTasks[t.id] && <span className="badge badge-red" style={{ marginLeft:6 }}>Urgent</span>}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { AMWorkspaceScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// WHATSAPP SCREEN
+// ============================================================================
+function WhatsAppScreen({ leads, messages, setMessages }) {
+  const [activeId, setActiveId] = useState(leads[0] ? leads[0].id : null);
+  const [draft, setDraft] = useState('');
+  const [stageFilter, setStageFilter] = useState('all');
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (!activeId && leads[0]) setActiveId(leads[0].id);
+  }, [leads]);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+  }, [messages, activeId]);
+
+  const stages = ['all','New','Contacted','Audit sent','Proposal sent','Won','Lost'];
+  const visibleLeads = stageFilter === 'all' ? leads : leads.filter(l => l.stage === stageFilter);
+  const active = leads.find(l => l.id === activeId) || visibleLeads[0];
+  const thread = messages.filter(m => m.contactId === (active && active.id)).sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+  async function send() {
+    if (!draft.trim() || !active) return;
+    const text = draft.trim();
+    setDraft('');
+    const optimistic = { id:'tmp_'+Date.now(), contactId:active.id, direction:'out', text, createdAt:new Date().toISOString() };
+    setMessages(prev => [...prev, optimistic]);
+    if (window.hiveApi) {
+      try { await window.hiveApi('POST', '/api/messages', { contactId: active.id, text }); } catch(e) {}
+    }
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter') send();
+  }
+
+  return (
+    <div className="screen" style={{ padding:0, display:'flex', flexDirection:'column' }}>
+      <div style={{ padding:'18px 24px 0' }}>
+        <div className="screen-header" style={{ marginBottom:14 }}>
+          <div>
+            <h1 className="screen-title">WhatsApp Inbox</h1>
+            <div className="screen-sub">{leads.length} leads in your pipeline</div>
+          </div>
+        </div>
+      </div>
+      <div className="wa-wrap" style={{ marginTop:0 }}>
+        <div className="wa-list">
+          <div style={{ padding:'10px 12px', borderBottom:'1px solid var(--border)', display:'flex', gap:6, overflowX:'auto' }}>
+            {stages.map(s => (
+              <button key={s} className={'pill-tab' + (stageFilter === s ? ' active' : '')} style={{ flexShrink:0 }} onClick={() => setStageFilter(s)}>{s === 'all' ? 'All' : s}</button>
+            ))}
+          </div>
+          {visibleLeads.length === 0 ? <EmptyState icon="💬" text="No leads in this stage." /> : visibleLeads.map(l => (
+            <div key={l.id} className={'wa-contact' + (active && active.id === l.id ? ' active' : '')} onClick={() => setActiveId(l.id)}>
+              <div className="wa-avatar">{l.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+              <div className="wa-contact-meta">
+                <div className="wa-contact-name"><span>{l.name}</span><ScorePill score={l.score} /></div>
+                <div className="wa-contact-biz">{l.biz}</div>
+                <div className="wa-contact-bottom">
+                  <span className={'badge ' + window.stageClass(l.stage)} style={{ fontSize:10 }}>{l.stage}</span>
+                  <span className="muted" style={{ fontSize:10.5 }}>{l.last}</span>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="wa-chat">
+          {!active ? <EmptyState icon="💬" text="Select a conversation" /> : (
+            <React.Fragment>
+              <div className="wa-chat-head">
+                <div className="wa-avatar">{active.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>
+                <div>
+                  <div style={{ fontWeight:700, fontSize:14 }}>{active.name}</div>
+                  <div className="muted" style={{ fontSize:11.5 }}>{active.biz} · AM: {active.am}</div>
+                </div>
+                <span className={'badge ' + window.stageClass(active.stage)} style={{ marginLeft:'auto' }}>{active.stage}</span>
+              </div>
+              <div className="wa-messages" ref={scrollRef}>
+                {thread.length === 0 ? <EmptyState icon="📭" text="No messages yet with this lead." /> : thread.map(m => (
+                  <div key={m.id} className={'wa-bubble ' + m.direction}>
+                    {m.text}
+                    <div className="wa-bubble-time">{(() => { try { return new Date(m.createdAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}); } catch(e){ return ''; } })()}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="wa-input-row">
+                <input placeholder="Type a reply…" value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={handleKey} />
+                <button className="btn btn-primary" onClick={send}>Send</button>
+              </div>
+            </React.Fragment>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { WhatsAppScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// DESIGNER SCREEN — AI content generation
+// ============================================================================
+const FALLBACK_VARIANTS = {
+  instagram: [
+    { title:'Bold typography hero', caption:"Westlands, we're open. From 24 May. Locally sourced, family run, 9am–9pm daily.", hashtags:['#Westlands','#NairobiEats','#GrandOpening','#LocallySourced'], score:91 },
+    { title:'Photo-led storefront', caption:'A new home for Savanna in Westlands. Tap for opening hours and directions.', hashtags:['#Savanna','#Nairobi','#NewStore','#KenyaFood'], score:87 },
+    { title:'Editorial carousel', caption:"Six things you'll love about our newest store — slide through to discover.", hashtags:['#Carousel','#Westlands','#KenyaMade','#LocalBusiness'], score:78 },
+  ],
+  linkedin: [
+    { title:'Founder announcement', caption:"After 9 months in build, our Westlands store opens 24 May. Here's what it means for our community.", hashtags:['#Westlands','#BusinessGrowth','#Kenya','#Retail'], score:88 },
+    { title:'Founder photo + quote', caption:'"Westlands has been our home community for years. This is our way of giving back."', hashtags:['#Leadership','#Africa','#Community','#Entrepreneurship'], score:83 },
+    { title:'Stats-led carousel', caption:'24% more local sourcing · 8 new jobs · 1 new home. Westlands store opens 24 May.', hashtags:['#Impact','#LocalJobs','#Kenya','#SocialImpact'], score:76 },
+  ],
+  tiktok: [
+    { title:'Behind-the-build reel', caption:'9 months from blueprint to grand opening — Westlands, see you Saturday', hashtags:['#Westlands','#BuildDay','#KenyaTikTok','#GrandOpening'], score:89 },
+    { title:'Walking tour POV', caption:'Take a 30s tour of our new Westlands home before doors open', hashtags:['#POV','#StoreTour','#Nairobi','#NewStore'], score:84 },
+    { title:'Founder pep talk', caption:'James on why Westlands · 24 May 9am · be there', hashtags:['#Founder','#Kenya','#LocalBusiness','#GrandOpening'], score:77 },
+  ],
+  facebook: [
+    { title:'Community announcement', caption:'Big news for Westlands! Our doors open 24 May — come say hello.', hashtags:['#Westlands','#Nairobi','#GrandOpening','#Community'], score:85 },
+    { title:'Photo album teaser', caption:'A sneak peek inside our new Westlands store, opening this Saturday.', hashtags:['#SneakPeek','#Westlands','#NewStore'], score:80 },
+    { title:'Event-style post', caption:"You're invited: Grand opening, Saturday 24 May, 9am. See you there!", hashtags:['#Event','#GrandOpening','#Westlands'], score:75 },
+  ],
+};
+
+function VariantCard({ variant, onUse }) {
+  return (
+    <div className="card variant-card">
+      <div className="variant-head">
+        <span className="variant-title">{variant.title}</span>
+        <ScorePill score={variant.score} />
+      </div>
+      <div className="variant-caption">{variant.caption}</div>
+      <div className="hashtags">
+        {(variant.hashtags || []).map((h,i) => <span key={i} className="hashtag">{h}</span>)}
+      </div>
+      <div style={{ marginTop:12, display:'flex', gap:8 }}>
+        <button className="btn btn-secondary btn-sm">Edit</button>
+        <button className="btn btn-primary btn-sm" onClick={() => onUse(variant)}>Use this variant</button>
+      </div>
+    </div>
+  );
+}
+
+function DesignerScreen({ clients, addJob }) {
+  const [brief, setBrief] = useState('');
+  const [platform, setPlatform] = useState('instagram');
+  const [tone, setTone] = useState('bold');
+  const [clientId, setClientId] = useState(clients[0] ? clients[0].id : '');
+  const [loading, setLoading] = useState(false);
+  const [variants, setVariants] = useState(null);
+  const [error, setError] = useState(null);
+  const [usedMsg, setUsedMsg] = useState(null);
+
+  async function generate() {
+    if (brief.trim().length < 5) { setError('Brief needs a bit more detail (5+ characters).'); return; }
+    setError(null);
+    setLoading(true);
+    setVariants(null);
+    try {
+      if (window.hiveApi) {
+        const res = await window.hiveApi('POST', '/api/ai/generate', { brief, platform, tone, clientId });
+        setVariants(res.variants || FALLBACK_VARIANTS[platform] || FALLBACK_VARIANTS.instagram);
+      } else {
+        await new Promise(r => setTimeout(r, 1600));
+        setVariants(FALLBACK_VARIANTS[platform] || FALLBACK_VARIANTS.instagram);
+      }
+    } catch (e) {
+      await new Promise(r => setTimeout(r, 600));
+      setVariants(FALLBACK_VARIANTS[platform] || FALLBACK_VARIANTS.instagram);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function useVariant(variant) {
+    const client = clients.find(c => c.id === clientId);
+    addJob({
+      id: 'j_' + Math.random().toString(36).slice(2,9),
+      client: client ? client.name : 'Unassigned',
+      desc: variant.title,
+      col: 'design',
+      score: variant.score,
+      platform, format: 'AI generated',
+      due: new Date(Date.now() + 5*86400000).toISOString().slice(0,10),
+      aiGen: true,
+    });
+    setUsedMsg(variant.title + ' added to Garage → Design');
+    setTimeout(() => setUsedMsg(null), 2500);
+  }
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Designer</h1>
+          <div className="screen-sub">Brief it, generate it, ship it</div>
+        </div>
+      </div>
+
+      {usedMsg && <div className="badge badge-green" style={{ marginBottom:14, padding:'8px 14px', fontSize:12.5 }}>✓ {usedMsg}</div>}
+
+      <div className="designer-layout">
+        <div className="card card-pad">
+          <label className="field-label">Client</label>
+          <select className="input" value={clientId} onChange={e => setClientId(e.target.value)}>
+            {clients.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+          </select>
+
+          <label className="field-label" style={{ marginTop:16 }}>Brief</label>
+          <textarea className="input" rows={6} placeholder="Describe what you need — campaign goal, key message, occasion…" value={brief} onChange={e => setBrief(e.target.value)} />
+
+          <label className="field-label" style={{ marginTop:16 }}>Platform</label>
+          <div className="platform-select-row">
+            {['instagram','linkedin','tiktok','facebook'].map(p => (
+              <div key={p} className={'platform-chip' + (platform === p ? ' selected' : '')} onClick={() => setPlatform(p)}>
+                <PlatformIcon platform={p} size={18} /> {p[0].toUpperCase() + p.slice(1)}
+              </div>
+            ))}
+          </div>
+
+          <label className="field-label" style={{ marginTop:16 }}>Tone</label>
+          <select className="input" value={tone} onChange={e => setTone(e.target.value)}>
+            <option value="bold">Bold</option>
+            <option value="friendly">Friendly</option>
+            <option value="professional">Professional</option>
+            <option value="playful">Playful</option>
+          </select>
+
+          {error && <div style={{ color:'var(--red)', fontSize:12.5, marginTop:12 }}>{error}</div>}
+
+          <button className="btn btn-primary" style={{ width:'100%', justifyContent:'center', marginTop:20 }} disabled={loading} onClick={generate}>
+            {loading ? 'Generating…' : '✨ Generate with AI'}
+          </button>
+        </div>
+
+        <div>
+          {loading && (
+            <div className="card card-pad">
+              <div className="loading-dots"><span></span><span></span><span></span></div>
+              <div className="muted" style={{ textAlign:'center', fontSize:12.5 }}>Generating 3 variants for {platform}…</div>
+            </div>
+          )}
+          {!loading && variants && variants.map((v,i) => <VariantCard key={i} variant={v} onUse={useVariant} />)}
+          {!loading && !variants && (
+            <div className="card"><EmptyState icon="✨" text="Fill in a brief and generate your first variants." /></div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { VariantCard, DesignerScreen, FALLBACK_VARIANTS });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// ANALYTICS SCREEN
+// ============================================================================
+function AnalyticsScreen({ jobs, clients }) {
+  const engagementData = [
+    { label:'Mon', value:62 }, { label:'Tue', value:74 }, { label:'Wed', value:58 },
+    { label:'Thu', value:88 }, { label:'Fri', value:95 }, { label:'Sat', value:71 }, { label:'Sun', value:45 },
+  ];
+  const maxVal = Math.max(...engagementData.map(d => d.value));
+
+  const platformCounts = useMemo(() => {
+    const counts = {};
+    jobs.forEach(j => { counts[j.platform] = (counts[j.platform] || 0) + 1; });
+    return counts;
+  }, [jobs]);
+  const platformColors = { instagram:'#DD2A7B', linkedin:'#0A66C2', tiktok:'#111111', facebook:'#1877F2', x:'#555' };
+  const totalJobs = Object.values(platformCounts).reduce((a,b) => a+b, 0) || 1;
+  const donutSegments = Object.entries(platformCounts);
+  let cumulative = 0;
+  const gradientParts = donutSegments.map(([platform, count]) => {
+    const pct = (count / totalJobs) * 100;
+    const start = cumulative;
+    cumulative += pct;
+    return (platformColors[platform] || '#999') + ' ' + start + '% ' + cumulative + '%';
+  });
+  const donutStyle = { background: 'conic-gradient(' + gradientParts.join(', ') + ')' };
+
+  const avgHealth = Math.round(clients.reduce((s,c) => s + c.health, 0) / (clients.length || 1));
+  const avgScore = useMemo(() => {
+    const scored = jobs.filter(j => j.score != null);
+    return scored.length ? Math.round(scored.reduce((s,j) => s + j.score, 0) / scored.length) : 0;
+  }, [jobs]);
+  const aiShare = Math.round((jobs.filter(j => j.aiGen).length / (jobs.length || 1)) * 100);
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Analytics</h1>
+          <div className="screen-sub">Performance across all clients this week</div>
+        </div>
+      </div>
+
+      <div className="analytics-grid">
+        <div className="card card-pad">
+          <h3 className="section-title">Engagement over time</h3>
+          <div className="bar-chart">
+            {engagementData.map(d => (
+              <div className="bar-col" key={d.label}>
+                <div className="bar-fill" style={{ height: (d.value / maxVal * 100) + '%' }}></div>
+                <div className="bar-label">{d.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="card card-pad">
+          <h3 className="section-title">Platform breakdown</h3>
+          <div className="donut-wrap">
+            <div className="donut" style={donutStyle}></div>
+            <div className="donut-legend">
+              {donutSegments.map(([platform, count]) => (
+                <div className="legend-row" key={platform}>
+                  <span className="legend-swatch" style={{ background: platformColors[platform] || '#999' }}></span>
+                  <span style={{ textTransform:'capitalize' }}>{platform}</span>
+                  <span className="muted">({count})</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="grid-2" style={{ marginTop:18 }}>
+        <div className="card card-pad">
+          <h3 className="section-title">Key metrics</h3>
+          <div className="metric-row"><span>Average client health score</span><strong>{avgHealth}</strong></div>
+          <div className="metric-row"><span>Average content score</span><strong>{avgScore}</strong></div>
+          <div className="metric-row"><span>AI-generated content share</span><strong>{aiShare}%</strong></div>
+          <div className="metric-row"><span>Active jobs in pipeline</span><strong>{jobs.filter(j => j.col !== 'published').length}</strong></div>
+        </div>
+        <div className="card card-pad">
+          <h3 className="section-title">Client health distribution</h3>
+          {clients.slice(0,6).map(c => (
+            <div key={c.id} className="metric-row">
+              <span style={{ display:'flex', alignItems:'center', gap:7 }}><ToneDot tone={c.tone} />{c.name}</span>
+              <span style={{ display:'flex', alignItems:'center', gap:8 }}>
+                <span className="radar-bar-track" style={{ width:70 }}>
+                  <span className="radar-bar-fill" style={{ width: c.health+'%', background: window.healthColor(c.health), display:'block' }}></span>
+                </span>
+                <HealthBadge health={c.health} />
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { AnalyticsScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// BILLING SCREEN
+// ============================================================================
+const FALLBACK_INVOICES = [
+  { id:'inv1', number:'INV-0228', client:'Savanna Fresh Markets', amount:150000, currency:'KES', status:'paid', dueDate:'2026-06-05' },
+  { id:'inv2', number:'INV-0229', client:'Lagos Bites Kitchen', amount:450000, currency:'NGN', status:'sent', dueDate:'2026-06-25' },
+  { id:'inv3', number:'INV-0230', client:'Accra Realty Group', amount:3200, currency:'GHS', status:'sent', dueDate:'2026-06-22' },
+  { id:'inv4', number:'INV-0231', client:'Maridadi Beauty Bar', amount:35000, currency:'KES', status:'overdue', dueDate:'2026-06-10' },
+  { id:'inv5', number:'INV-0232', client:'Kente & Co. Fashion', amount:1800, currency:'GHS', status:'draft', dueDate:'2026-06-30' },
+  { id:'inv6', number:'INV-0233', client:'Nairobi Fit Studio', amount:75000, currency:'KES', status:'paid', dueDate:'2026-06-01' },
+  { id:'inv7', number:'INV-0234', client:'Sahel Logistics Ltd', amount:600000, currency:'NGN', status:'sent', dueDate:'2026-06-28' },
+];
+
+function BillingScreen({ invoices }) {
+  const [filter, setFilter] = useState('all');
+  const data = (invoices && invoices.length) ? invoices.map(inv => ({
+    id: inv.id, number: inv.number, client: inv.clientName || inv.client || 'Client',
+    amount: inv.amount, currency: inv.currency || 'KES', status: inv.status, dueDate: inv.dueDate,
+  })) : FALLBACK_INVOICES;
+
+  const filtered = filter === 'all' ? data : data.filter(i => i.status === filter);
+  const totals = useMemo(() => {
+    const t = { paid:0, outstanding:0 };
+    data.forEach(i => { if (i.status === 'paid') t.paid += i.amount; else if (i.status !== 'draft') t.outstanding += i.amount; });
+    return t;
+  }, [data]);
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Billing</h1>
+          <div className="screen-sub">Invoices across all clients</div>
+        </div>
+        <button className="btn btn-primary">+ New invoice</button>
+      </div>
+
+      <div className="kpi-grid" style={{ gridTemplateColumns:'repeat(3,1fr)' }}>
+        <div className="card kpi-card"><div className="kpi-label">Total invoices</div><div className="kpi-value">{data.length}</div></div>
+        <div className="card kpi-card"><div className="kpi-label">Collected (paid)</div><div className="kpi-value">KES {(totals.paid/1000).toFixed(0)}k</div></div>
+        <div className="card kpi-card"><div className="kpi-label">Outstanding</div><div className="kpi-value" style={{ color:'var(--red)' }}>KES {(totals.outstanding/1000).toFixed(0)}k</div></div>
+      </div>
+
+      <div style={{ marginBottom:16 }}>
+        <PillTabs tabs={[{key:'all',label:'All'},{key:'draft',label:'Draft'},{key:'sent',label:'Sent'},{key:'paid',label:'Paid'},{key:'overdue',label:'Overdue'}]} active={filter} onChange={setFilter} />
+      </div>
+
+      <div className="card">
+        {filtered.length === 0 ? <div className="card-pad"><EmptyState icon="🧾" text="No invoices in this view." /></div> : (
+          <table className="data-table">
+            <thead><tr><th>Number</th><th>Client</th><th>Amount</th><th>Status</th><th>Due date</th></tr></thead>
+            <tbody>
+              {filtered.map(inv => (
+                <tr key={inv.id}>
+                  <td style={{ fontWeight:700 }}>{inv.number}</td>
+                  <td>{inv.client}</td>
+                  <td>{window.fmtMoney(inv.amount, inv.currency)}</td>
+                  <td><InvoiceStatusBadge status={inv.status} /></td>
+                  <td>{inv.dueDate}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { BillingScreen, FALLBACK_INVOICES });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// RADAR SCREEN — opportunity / health leaderboard
+// ============================================================================
+function RadarScreen({ clients, leads }) {
+  const ranked = [...clients].sort((a,b) => b.health - a.health);
+  const hotLeads = [...leads].sort((a,b) => b.score - a.score).slice(0,5);
+  const atRisk = clients.filter(c => c.health < 60);
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Radar</h1>
+          <div className="screen-sub">Opportunities and risks across your book of business</div>
+        </div>
+      </div>
+
+      <div className="grid-2">
+        <div className="card card-pad">
+          <h3 className="section-title">Client health leaderboard</h3>
+          {ranked.map((c, i) => (
+            <div className="radar-row" key={c.id}>
+              <div className={'radar-rank' + (i === 0 ? ' top' : '')}>{i+1}</div>
+              <ToneDot tone={c.tone} />
+              <div style={{ width:160, flexShrink:0, fontSize:13, fontWeight:700, overflow:'hidden', textOverflow:'ellipsis', whiteSpace:'nowrap' }}>{c.name}</div>
+              <div className="radar-bar-track">
+                <div className="radar-bar-fill" style={{ width: c.health + '%', background: window.healthColor(c.health) }}></div>
+              </div>
+              <HealthBadge health={c.health} />
+            </div>
+          ))}
+        </div>
+
+        <div>
+          <div className="card card-pad" style={{ marginBottom:18 }}>
+            <h3 className="section-title">Hottest leads</h3>
+            {hotLeads.map((l, i) => (
+              <div className="radar-row" key={l.id} style={{ padding:'10px 0' }}>
+                <div className={'radar-rank' + (i === 0 ? ' top' : '')}>{i+1}</div>
+                <div style={{ flex:1 }}>
+                  <div style={{ fontSize:13, fontWeight:700 }}>{l.name}</div>
+                  <div className="muted" style={{ fontSize:11.5 }}>{l.biz}</div>
+                </div>
+                <ScorePill score={l.score} />
+              </div>
+            ))}
+          </div>
+
+          <div className="card card-pad">
+            <h3 className="section-title">Accounts at risk</h3>
+            {atRisk.length === 0 ? <EmptyState icon="✅" text="No accounts currently at risk." /> : atRisk.map(c => (
+              <div key={c.id} style={{ display:'flex', alignItems:'center', justifyContent:'space-between', padding:'9px 0', borderBottom:'1px solid #F0F3F2' }}>
+                <span style={{ display:'flex', alignItems:'center', gap:8, fontSize:13, fontWeight:700 }}><ToneDot tone={c.tone} />{c.name}</span>
+                <span className="badge badge-red">Health {c.health}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { RadarScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// SETTINGS SCREEN
+// ============================================================================
+function SettingRow({ label, desc, control }) {
+  return (
+    <div className="setting-row">
+      <div>
+        <div className="setting-row-label">{label}</div>
+        {desc && <div className="setting-row-desc">{desc}</div>}
+      </div>
+      <div>{control}</div>
+    </div>
+  );
+}
+
+function SettingsScreen() {
+  const [agencyName, setAgencyName] = useState((window.AGENCY && window.AGENCY.name) || 'JD Nexus');
+  const [color, setColor] = useState((window.AGENCY && window.AGENCY.brandColor) || '#1F4D4A');
+  const [notifs, setNotifs] = useState((window.AGENCY && window.AGENCY.notifications) || { approvals:true, newLeads:true, weeklyDigest:true, overdueInvoices:true });
+  const [saved, setSaved] = useState(false);
+
+  const colorOptions = ['#1F4D4A','#F2994A','#3E84D6','#8B6FD6','#3FAE6A','#E0695A','#2C3E66'];
+
+  function save() {
+    window.AGENCY = { ...window.AGENCY, name: agencyName, brandColor: color, notifications: notifs };
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2000);
+  }
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">Settings</h1>
+          <div className="screen-sub">Agency branding and preferences</div>
+        </div>
+        <button className="btn btn-primary" onClick={save}>{saved ? 'Saved ✓' : 'Save changes'}</button>
+      </div>
+
+      <div className="settings-section card card-pad">
+        <h3 className="section-title">Agency profile</h3>
+        <label className="field-label">Agency name</label>
+        <input className="input" value={agencyName} onChange={e => setAgencyName(e.target.value)} style={{ maxWidth:360 }} />
+        <label className="field-label" style={{ marginTop:16 }}>Brand color</label>
+        <div className="color-swatch-row">
+          {colorOptions.map(c => (
+            <div key={c} className={'color-swatch' + (color === c ? ' selected' : '')} style={{ background:c }} onClick={() => setColor(c)}></div>
+          ))}
+        </div>
+      </div>
+
+      <div className="settings-section card card-pad">
+        <h3 className="section-title">Notifications</h3>
+        <SettingRow label="Approval activity" desc="Notify me when a client approves or rejects content" control={<Toggle on={notifs.approvals} onChange={v => setNotifs(p => ({...p, approvals:v}))} />} />
+        <SettingRow label="New leads" desc="Notify me when a new WhatsApp lead comes in" control={<Toggle on={notifs.newLeads} onChange={v => setNotifs(p => ({...p, newLeads:v}))} />} />
+        <SettingRow label="Weekly digest" desc="A Monday-morning summary of agency performance" control={<Toggle on={notifs.weeklyDigest} onChange={v => setNotifs(p => ({...p, weeklyDigest:v}))} />} />
+        <SettingRow label="Overdue invoices" desc="Notify me when an invoice becomes overdue" control={<Toggle on={notifs.overdueInvoices} onChange={v => setNotifs(p => ({...p, overdueInvoices:v}))} />} />
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { SettingRow, SettingsScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// ONBOARDING SCREEN — new client wizard
+// ============================================================================
+function OnboardingScreen({ onComplete }) {
+  const [step, setStep] = useState(0);
+  const [form, setForm] = useState({ name:'', industry:'', plan:'grow', am:'', tone:'teal', goals:'' });
+  const totalSteps = 4;
+
+  function update(field, value) { setForm(prev => ({ ...prev, [field]: value })); }
+  function next() { setStep(s => Math.min(s+1, totalSteps-1)); }
+  function back() { setStep(s => Math.max(s-1, 0)); }
+
+  function finish() {
+    if (onComplete) onComplete(form);
+    setStep(0);
+    setForm({ name:'', industry:'', plan:'grow', am:'', tone:'teal', goals:'' });
+  }
+
+  return (
+    <div className="screen">
+      <div className="screen-header">
+        <div>
+          <h1 className="screen-title">New client onboarding</h1>
+          <div className="screen-sub">Step {step+1} of {totalSteps}</div>
+        </div>
+      </div>
+
+      <div className="onboard-card card">
+        <div className="onboard-steps">
+          {Array.from({ length: totalSteps }).map((_,i) => <div key={i} className={'onboard-step' + (i <= step ? ' done' : '')}></div>)}
+        </div>
+
+        {step === 0 && (
+          <div>
+            <h3 className="section-title">Basic details</h3>
+            <label className="field-label">Client / business name</label>
+            <input className="input" value={form.name} onChange={e => update('name', e.target.value)} placeholder="e.g. Savanna Fresh Markets" />
+            <label className="field-label" style={{ marginTop:14 }}>Industry</label>
+            <input className="input" value={form.industry} onChange={e => update('industry', e.target.value)} placeholder="e.g. Retail / Grocery" />
+          </div>
+        )}
+
+        {step === 1 && (
+          <div>
+            <h3 className="section-title">Plan &amp; account manager</h3>
+            <label className="field-label">Plan</label>
+            <div className="platform-select-row">
+              {['launch','grow','amplify'].map(p => (
+                <div key={p} className={'platform-chip' + (form.plan === p ? ' selected' : '')} onClick={() => update('plan', p)} style={{ textTransform:'capitalize' }}>{p}</div>
+              ))}
+            </div>
+            <label className="field-label" style={{ marginTop:14 }}>Account manager</label>
+            <input className="input" value={form.am} onChange={e => update('am', e.target.value)} placeholder="e.g. Wanjiru Kamau" />
+          </div>
+        )}
+
+        {step === 2 && (
+          <div>
+            <h3 className="section-title">Brand accent</h3>
+            <label className="field-label">Choose a tone color for this client's cards</label>
+            <div className="color-swatch-row">
+              {['amber','purple','green','blue','teal','coral','navy'].map(t => (
+                <div key={t} className={'tone-dot tone-' + t} style={{ width:32, height:32, cursor:'pointer', border: form.tone === t ? '2px solid #1B2422' : '2px solid transparent' }} onClick={() => update('tone', t)}></div>
+              ))}
+            </div>
+            <label className="field-label" style={{ marginTop:18 }}>Primary goals</label>
+            <textarea className="input" rows={3} value={form.goals} onChange={e => update('goals', e.target.value)} placeholder="What does success look like for this client?" />
+          </div>
+        )}
+
+        {step === 3 && (
+          <div>
+            <h3 className="section-title">Review &amp; confirm</h3>
+            <div className="card-pad" style={{ background:'var(--bg)', borderRadius:10 }}>
+              <div className="metric-row"><span>Name</span><strong>{form.name || '—'}</strong></div>
+              <div className="metric-row"><span>Industry</span><strong>{form.industry || '—'}</strong></div>
+              <div className="metric-row"><span>Plan</span><strong style={{ textTransform:'capitalize' }}>{form.plan}</strong></div>
+              <div className="metric-row"><span>Account manager</span><strong>{form.am || '—'}</strong></div>
+              <div className="metric-row"><span>Tone</span><span className={'tone-dot tone-' + form.tone}></span></div>
+            </div>
+          </div>
+        )}
+
+        <div style={{ display:'flex', justifyContent:'space-between', marginTop:24 }}>
+          <button className="btn btn-ghost" onClick={back} disabled={step === 0}>&larr; Back</button>
+          {step < totalSteps - 1 ? (
+            <button className="btn btn-primary" onClick={next}>Continue &rarr;</button>
+          ) : (
+            <button className="btn btn-primary" onClick={finish}>Create client</button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+Object.assign(window, { OnboardingScreen });
+</script>
+
+<script type="text/babel" data-presets="react">
+// ============================================================================
+// APP SHELL
+// ============================================================================
+function App() {
+  const [booting, setBooting] = useState(true);
+  const [screen, setScreen] = useState('dashboard');
+  const [liveVersion, setLiveVersion] = useState(0);
+  const [onboardOpen, setOnboardOpen] = useState(false);
+
+  // Local mutable copies of the global data, re-seeded whenever liveVersion bumps
+  // (i.e. whenever the bridge patches window.CLIENTS/JOBS/etc and calls __HIVE_REFRESH__).
+  const [clients, setClients] = useState(() => window.CLIENTS || []);
+  const [jobs, setJobs] = useState(() => window.JOBS || []);
+  const [approvals, setApprovals] = useState(() => window.APPROVALS || []);
+  const [leads, setLeads] = useState(() => window.WHATSAPP_LEADS || []);
+  const [messages, setMessages] = useState(() => window.__MESSAGES || []);
+  const [invoices, setInvoices] = useState(() => window.__LIVE_INVOICES__ || window.FALLBACK_INVOICES);
+  const [activity, setActivity] = useState(() => window.__LIVE_ACTIVITY__ || []);
+  const [user, setUser] = useState(() => window.__HIVE_USER__ || null);
+
+  // Re-read globals whenever the bridge signals new live data.
+  useEffect(() => {
+    setClients(window.CLIENTS || []);
+    setJobs(window.JOBS || []);
+    setApprovals(window.APPROVALS || []);
+    setLeads(window.WHATSAPP_LEADS || []);
+    setMessages(window.__MESSAGES || []);
+    setUser(window.__HIVE_USER__ || null);
+    if (window.__HIVE_LIVE__ && window.__HIVE_LIVE__.data) {
+      const d = window.__HIVE_LIVE__.data;
+      if (d.invoices && d.invoices.length) setInvoices(d.invoices);
+      if (d.activity && d.activity.length) setActivity(d.activity);
+    }
+  }, [liveVersion]);
+
+  // Expose the refresh hook the bridge script calls after patching window.* data.
+  useEffect(() => {
+    window.__HIVE_REFRESH__ = function() {
+      setLiveVersion(v => v + 1);
+    };
+    return () => { delete window.__HIVE_REFRESH__; };
+  }, []);
+
+  // Tell the parent we're ready as soon as React has mounted (in case the
+  // injected bridge script element runs before this, it'll already have
+  // posted HIVE_READY on its own — this is for standalone/dev visibility only).
+  useEffect(() => {
+    const t = setTimeout(() => setBooting(false), 700);
+    return () => clearTimeout(t);
+  }, []);
+
+  function addJob(job) {
+    setJobs(prev => [job, ...prev]);
+  }
+
+  function handleSignOut() {
+    window.parent.postMessage({ type: 'HIVE_SIGN_OUT' }, '*');
+  }
+
+  if (booting) {
+    return <LoginScreen onDone={() => setBooting(false)} />;
+  }
+
+  const screenTitles = {
+    dashboard:'Dashboard', clients:'Clients', garage:'Garage', strategy:'Strategy',
+    portal:'Client Portal', whatsapp:'WhatsApp', designer:'Designer', analytics:'Analytics',
+    billing:'Billing', radar:'Radar', settings:'Settings', amworkspace:'AM Workspace', onboarding:'Onboarding',
+  };
+
+  function renderScreen() {
+    switch (screen) {
+      case 'dashboard':
+        return <DashboardScreen clients={clients} jobs={jobs} approvals={approvals} leads={leads} invoices={invoices} activity={activity} onNavigate={setScreen} />;
+      case 'clients':
+        return <ClientsScreen clients={clients} jobs={jobs} />;
+      case 'garage':
+        return <GarageScreen jobs={jobs} setJobs={setJobs} />;
+      case 'strategy':
+        return <StrategyScreen jobs={jobs} />;
+      case 'portal':
+        return <PortalScreen approvals={approvals} setApprovals={setApprovals} clients={clients} />;
+      case 'whatsapp':
+        return <WhatsAppScreen leads={leads} messages={messages} setMessages={setMessages} />;
+      case 'designer':
+        return <DesignerScreen clients={clients} addJob={addJob} />;
+      case 'analytics':
+        return <AnalyticsScreen jobs={jobs} clients={clients} />;
+      case 'billing':
+        return <BillingScreen invoices={invoices} />;
+      case 'radar':
+        return <RadarScreen clients={clients} leads={leads} />;
+      case 'settings':
+        return <SettingsScreen />;
+      case 'amworkspace':
+        return <AMWorkspaceScreen clients={clients} leads={leads} jobs={jobs} user={user} />;
+      case 'onboarding':
+        return <OnboardingScreen onComplete={(form) => {
+          setClients(prev => [{ id:'c_'+Math.random().toString(36).slice(2,9), name:form.name||'New client', industry:form.industry||'Business', plan:form.plan, health:75, status:'Active', am:form.am||'Unassigned', tone:form.tone, last:'Just now' }, ...prev]);
+          setScreen('clients');
+        }} />;
+      default:
+        return <DashboardScreen clients={clients} jobs={jobs} approvals={approvals} leads={leads} invoices={invoices} activity={activity} onNavigate={setScreen} />;
+    }
+  }
+
+  return (
+    <div className="hive-shell">
+      <Sidebar active={screen} onNavigate={setScreen} />
+      <div className="main-col">
+        <Topbar title={screenTitles[screen] || 'HIVE'} user={user} onSignOut={handleSignOut} />
+        {renderScreen()}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+
+</body>
+</html>
+</content>
